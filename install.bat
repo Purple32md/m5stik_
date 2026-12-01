@@ -2,154 +2,150 @@
 rem ============================================================
 rem  purple - M5StickC Plus2: install latest firmware from GitHub
 rem  1. Plug the stick in via USB-C and turn it on
-rem  2. Double-click this file
-rem  Single file: works from any folder (Downloads, Desktop...)
+rem  2. Double-click this file (works from any folder)
+rem  Source of the PowerShell part: tools/install_source.ps1
 rem ============================================================
 title purple - M5StickC Plus2 installer
-chcp 65001 >nul
 set "M5_SELF=%~f0"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllText($env:M5_SELF,[Text.Encoding]::UTF8); $i=$s.IndexOf('#PS'+'START'); Invoke-Expression $s.Substring($i)"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:M5_SELF); $b=($t.Substring($t.IndexOf('::B64'+'START')+10) -replace '[^A-Za-z0-9+/=]',''); Invoke-Expression ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b)))"
 echo.
 pause
 exit /b
-#PSSTART
-# ---------------- дальше код PowerShell (cmd сюда не доходит) ----------------
-# Скачивает свежую прошивку (.ino) с GitHub, ставит arduino-cli, плату M5Stack и
-# библиотеку M5Unified, собирает прошивку и заливает её на стик по USB.
-# Всё ставится в %LOCALAPPDATA%\m5stik_installer и не мешает Arduino IDE.
-# Порт можно задать заранее:  set M5_PORT=COM5  перед запуском.
-
-$ErrorActionPreference = 'Stop'
-$ProgressPreference = 'SilentlyContinue'   # без этого скачивание в PowerShell 5.1 очень медленное
-try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-
-$InoUrl   = 'https://raw.githubusercontent.com/Purple32md/m5stik_/HEAD/m5stick_formulas/m5stick_formulas.ino'
-$Tools    = Join-Path $env:LOCALAPPDATA 'm5stik_installer'
-$Sketch   = Join-Path $Tools 'sketch\m5stick_formulas'
-$Ino      = Join-Path $Sketch 'm5stick_formulas.ino'
-$Cli      = Join-Path $Tools 'arduino-cli.exe'
-$CliUrl   = 'https://downloads.arduino.cc/arduino-cli/arduino-cli_latest_Windows_64bit.zip'
-$Board    = 'm5stack:esp32:m5stack_stickc_plus2'
-$Port     = "$env:M5_PORT"
-
-# отдельные папки, чтобы не трогать настройки Arduino IDE
-$env:ARDUINO_DIRECTORIES_DATA      = Join-Path $Tools 'data'
-$env:ARDUINO_DIRECTORIES_DOWNLOADS = Join-Path $Tools 'staging'
-$env:ARDUINO_DIRECTORIES_USER      = Join-Path $Tools 'user'
-$env:ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS = 'https://static-cdn.m5stack.com/resource/arduino/package_m5stack_index.json'
-
-function Step($n, $text) { Write-Host ''; Write-Host "[$n/5] $text" -ForegroundColor White }
-function Ok($text)       { Write-Host "      $text" -ForegroundColor Gray }
-function Fail($text) {
-    Write-Host ''
-    Write-Host "ОШИБКА: $text" -ForegroundColor Red
-    exit 1
-}
-function Cli {
-    & $Cli @args
-    if ($LASTEXITCODE -ne 0) { throw "arduino-cli $($args -join ' ') завершился с ошибкой $LASTEXITCODE" }
-}
-
-Write-Host '==============================================' -ForegroundColor White
-Write-Host "  purple · формулы на стике — установка" -ForegroundColor White
-Write-Host '==============================================' -ForegroundColor White
-
-try {
-    # ---------- 0. свежая прошивка с GitHub ----------
-    Write-Host ''
-    Write-Host '[0/5] Скачиваю свежую прошивку с GitHub' -ForegroundColor White
-    New-Item -ItemType Directory -Force -Path $Sketch | Out-Null
-    Invoke-WebRequest -UseBasicParsing -Uri $InoUrl -OutFile $Ino
-    $first = Get-Content -Path $Ino -Encoding UTF8 -TotalCount 3 | Select-String -Pattern 'v\d+(\.\d+)+'
-    $Version = if ($first) { $first.Matches[0].Value } else { '' }
-    Ok "получил $Ino $Version"
-
-    # ---------- 1. arduino-cli ----------
-    Step 1 'Инструменты сборки (arduino-cli)'
-    if (-not (Test-Path $Cli)) {
-        New-Item -ItemType Directory -Force -Path $Tools | Out-Null
-        $zip = Join-Path $Tools 'arduino-cli.zip'
-        Ok 'скачиваю arduino-cli…'
-        Invoke-WebRequest -UseBasicParsing -Uri $CliUrl -OutFile $zip
-        Expand-Archive -Force -Path $zip -DestinationPath $Tools
-        Remove-Item $zip
-    }
-    Ok 'готово'
-
-    # ---------- 2. плата M5Stack ----------
-    Step 2 'Пакет платы M5Stack (в первый раз ~500 МБ, 5–15 минут)'
-    Cli core update-index
-    Cli core install m5stack:esp32
-    Ok 'готово'
-
-    # ---------- 3. библиотека ----------
-    Step 3 'Библиотека M5Unified'
-    Cli lib update-index
-    Cli lib install M5Unified
-    Ok 'готово'
-
-    # раздел памяти: нужен со SPIFFS (там хранятся страницы)
-    $fqbn = $Board
-    try {
-        $d = (& $Cli board details -b $Board --format json | Out-String) | ConvertFrom-Json
-        if ($d.PSObject.Properties.Name -contains 'board') { $d = $d.board }
-        $opt = $d.config_options | Where-Object { $_.option -eq 'PartitionScheme' }
-        if ($opt) {
-            $sel = $opt.values | Where-Object { $_.selected }
-            if (-not ($sel -and $sel.value_label -match 'SPIFFS')) {
-                $sp = $opt.values | Where-Object { $_.value_label -match 'SPIFFS' } | Select-Object -First 1
-                if ($sp) { $fqbn = "${Board}:PartitionScheme=$($sp.value)"; Ok "раздел памяти: $($sp.value_label)" }
-            }
-        }
-    } catch { Ok 'раздел памяти: по умолчанию' }
-
-    # ---------- 4. порт ----------
-    Step 4 'Ищу стик на USB'
-    while (-not $Port) {
-        $all = @(Get-CimInstance Win32_PnPEntity | Where-Object { $_.Name -match '\(COM\d+\)' } |
-            ForEach-Object { [pscustomobject]@{ Port = [regex]::Match($_.Name, 'COM\d+').Value; Name = $_.Name } })
-        $usb = @($all | Where-Object { $_.Name -match 'USB|CH9|CH34|CP210|Serial|ESP|JTAG' -and $_.Name -notmatch 'Bluetooth' })
-        if ($usb.Count -eq 0) { $usb = @($all | Where-Object { $_.Name -notmatch 'Bluetooth' }) }
-
-        if ($usb.Count -eq 1) {
-            $Port = $usb[0].Port
-            Ok "нашёл: $($usb[0].Name)"
-        } elseif ($usb.Count -gt 1) {
-            Write-Host '      Найдено несколько портов:'
-            for ($i = 0; $i -lt $usb.Count; $i++) { Write-Host ("        {0}) {1}" -f ($i + 1), $usb[$i].Name) }
-            $n = Read-Host '      Номер порта стика'
-            if ($n -match '^\d+$' -and [int]$n -ge 1 -and [int]$n -le $usb.Count) { $Port = $usb[[int]$n - 1].Port }
-        } else {
-            Write-Host '      Стик не найден.' -ForegroundColor Yellow
-            Write-Host '      • подключи стик кабелем USB-C и включи его'
-            Write-Host '      • кабель должен передавать данные (не только зарядка)'
-            Write-Host '      • нужен драйвер CH9102: https://www.wch-ic.com/downloads/CH343SER_EXE.html'
-            Read-Host '      Нажми Enter, чтобы поискать снова' | Out-Null
-        }
-    }
-
-    # ---------- 5. сборка и прошивка ----------
-    Step 5 "Собираю и прошиваю ($Port). Не отключай стик!"
-    Cli compile --fqbn $fqbn --upload -p $Port $Sketch
-}
-catch {
-    Write-Host ''
-    Write-Host $_.Exception.Message -ForegroundColor Red
-    Write-Host ''
-    Write-Host 'Что проверить:' -ForegroundColor Yellow
-    Write-Host '  • есть интернет (нужен только при первом запуске)'
-    Write-Host '  • закрыт Arduino IDE и другие программы, которые держат порт'
-    Write-Host '  • другой кабель или другой USB-разъём'
-    Write-Host '  • установлен драйвер CH9102: https://www.wch-ic.com/downloads/CH343SER_EXE.html'
-    Write-Host '  • запусти install.bat ещё раз'
-    exit 1
-}
-
-Write-Host ''
-Write-Host '==============================================' -ForegroundColor Green
-Write-Host "  Готово! Прошивка $Version на стике." -ForegroundColor Green
-Write-Host '  Подключись к Wi-Fi «M5Stick» (пароль 12345678)' -ForegroundColor Green
-Write-Host '  и открой http://192.168.4.1' -ForegroundColor Green
-Write-Host '==============================================' -ForegroundColor Green
-exit 0
+::B64START
+IyDQmNGB0YXQvtC00L3QuNC6INGD0YHRgtCw0L3QvtCy0YnQuNC60LAuINCf0L7RgdC70LUg0L/R
+gNCw0LLQutC4INC/0LXRgNC10YHQvtCx0LXRgNC4IGluc3RhbGwuYmF0OiAgcHl0aG9uMyB0b29s
+cy9idWlsZF9pbnN0YWxsZXIucHkKIyDQodC60LDRh9C40LLQsNC10YIg0YHQstC10LbRg9GOINC/
+0YDQvtGI0LjQstC60YMgKC5pbm8pINGBIEdpdEh1Yiwg0YHRgtCw0LLQuNGCIGFyZHVpbm8tY2xp
+LCDQv9C70LDRgtGDIE01U3RhY2sg0LgKIyDQsdC40LHQu9C40L7RgtC10LrRgyBNNVVuaWZpZWQs
+INGB0L7QsdC40YDQsNC10YIg0L/RgNC+0YjQuNCy0LrRgyDQuCDQt9Cw0LvQuNCy0LDQtdGCINC1
+0ZEg0L3QsCDRgdGC0LjQuiDQv9C+IFVTQi4KIyDQktGB0ZEg0YHRgtCw0LLQuNGC0YHRjyDQsiAl
+TE9DQUxBUFBEQVRBJVxtNXN0aWtfaW5zdGFsbGVyINC4INC90LUg0LzQtdGI0LDQtdGCIEFyZHVp
+bm8gSURFLgojINCf0L7RgNGCINC80L7QttC90L4g0LfQsNC00LDRgtGMINC30LDRgNCw0L3QtdC1
+OiAgc2V0IE01X1BPUlQ9Q09NNSAg0L/QtdGA0LXQtCDQt9Cw0L/Rg9GB0LrQvtC8LgoKJEVycm9y
+QWN0aW9uUHJlZmVyZW5jZSA9ICdTdG9wJwokUHJvZ3Jlc3NQcmVmZXJlbmNlID0gJ1NpbGVudGx5
+Q29udGludWUnICAgIyDQsdC10Lcg0Y3RgtC+0LPQviDRgdC60LDRh9C40LLQsNC90LjQtSDQsiBQ
+b3dlclNoZWxsIDUuMSDQvtGH0LXQvdGMINC80LXQtNC70LXQvdC90L7QtQp0cnkgeyBbQ29uc29s
+ZV06Ok91dHB1dEVuY29kaW5nID0gW1RleHQuRW5jb2RpbmddOjpVVEY4IH0gY2F0Y2gge30KW05l
+dC5TZXJ2aWNlUG9pbnRNYW5hZ2VyXTo6U2VjdXJpdHlQcm90b2NvbCA9IFtOZXQuU2VjdXJpdHlQ
+cm90b2NvbFR5cGVdOjpUbHMxMgoKJElub1VybCAgID0gJ2h0dHBzOi8vcmF3LmdpdGh1YnVzZXJj
+b250ZW50LmNvbS9QdXJwbGUzMm1kL201c3Rpa18vSEVBRC9tNXN0aWNrX2Zvcm11bGFzL201c3Rp
+Y2tfZm9ybXVsYXMuaW5vJwokVG9vbHMgICAgPSBKb2luLVBhdGggJGVudjpMT0NBTEFQUERBVEEg
+J201c3Rpa19pbnN0YWxsZXInCiRTa2V0Y2ggICA9IEpvaW4tUGF0aCAkVG9vbHMgJ3NrZXRjaFxt
+NXN0aWNrX2Zvcm11bGFzJwokSW5vICAgICAgPSBKb2luLVBhdGggJFNrZXRjaCAnbTVzdGlja19m
+b3JtdWxhcy5pbm8nCiRDbGkgICAgICA9IEpvaW4tUGF0aCAkVG9vbHMgJ2FyZHVpbm8tY2xpLmV4
+ZScKJENsaVVybCAgID0gJ2h0dHBzOi8vZG93bmxvYWRzLmFyZHVpbm8uY2MvYXJkdWluby1jbGkv
+YXJkdWluby1jbGlfbGF0ZXN0X1dpbmRvd3NfNjRiaXQuemlwJwokQm9hcmQgICAgPSAnbTVzdGFj
+azplc3AzMjptNXN0YWNrX3N0aWNrY19wbHVzMicKJFBvcnQgICAgID0gIiRlbnY6TTVfUE9SVCIK
+CiMg0L7RgtC00LXQu9GM0L3Ri9C1INC/0LDQv9C60LgsINGH0YLQvtCx0Ysg0L3QtSDRgtGA0L7Q
+s9Cw0YLRjCDQvdCw0YHRgtGA0L7QudC60LggQXJkdWlubyBJREUKJGVudjpBUkRVSU5PX0RJUkVD
+VE9SSUVTX0RBVEEgICAgICA9IEpvaW4tUGF0aCAkVG9vbHMgJ2RhdGEnCiRlbnY6QVJEVUlOT19E
+SVJFQ1RPUklFU19ET1dOTE9BRFMgPSBKb2luLVBhdGggJFRvb2xzICdzdGFnaW5nJwokZW52OkFS
+RFVJTk9fRElSRUNUT1JJRVNfVVNFUiAgICAgID0gSm9pbi1QYXRoICRUb29scyAndXNlcicKJGVu
+djpBUkRVSU5PX0JPQVJEX01BTkFHRVJfQURESVRJT05BTF9VUkxTID0gJ2h0dHBzOi8vc3RhdGlj
+LWNkbi5tNXN0YWNrLmNvbS9yZXNvdXJjZS9hcmR1aW5vL3BhY2thZ2VfbTVzdGFja19pbmRleC5q
+c29uJwoKZnVuY3Rpb24gU3RlcCgkbiwgJHRleHQpIHsgV3JpdGUtSG9zdCAnJzsgV3JpdGUtSG9z
+dCAiWyRuLzVdICR0ZXh0IiAtRm9yZWdyb3VuZENvbG9yIFdoaXRlIH0KZnVuY3Rpb24gT2soJHRl
+eHQpICAgICAgIHsgV3JpdGUtSG9zdCAiICAgICAgJHRleHQiIC1Gb3JlZ3JvdW5kQ29sb3IgR3Jh
+eSB9CmZ1bmN0aW9uIEZhaWwoJHRleHQpIHsKICAgIFdyaXRlLUhvc3QgJycKICAgIFdyaXRlLUhv
+c3QgItCe0KjQmNCR0JrQkDogJHRleHQiIC1Gb3JlZ3JvdW5kQ29sb3IgUmVkCiAgICBleGl0IDEK
+fQpmdW5jdGlvbiBDbGkgewogICAgJiAkQ2xpIEBhcmdzCiAgICBpZiAoJExBU1RFWElUQ09ERSAt
+bmUgMCkgeyB0aHJvdyAiYXJkdWluby1jbGkgJCgkYXJncyAtam9pbiAnICcpINC30LDQstC10YDR
+iNC40LvRgdGPINGBINC+0YjQuNCx0LrQvtC5ICRMQVNURVhJVENPREUiIH0KfQoKV3JpdGUtSG9z
+dCAnPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PScgLUZvcmVn
+cm91bmRDb2xvciBXaGl0ZQpXcml0ZS1Ib3N0ICIgIHB1cnBsZSDCtyDRhNC+0YDQvNGD0LvRiyDQ
+vdCwINGB0YLQuNC60LUg4oCUINGD0YHRgtCw0L3QvtCy0LrQsCIgLUZvcmVncm91bmRDb2xvciBX
+aGl0ZQpXcml0ZS1Ib3N0ICc9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09
+PT09PT09JyAtRm9yZWdyb3VuZENvbG9yIFdoaXRlCgp0cnkgewogICAgIyAtLS0tLS0tLS0tIDAu
+INGB0LLQtdC20LDRjyDQv9GA0L7RiNC40LLQutCwINGBIEdpdEh1YiAtLS0tLS0tLS0tCiAgICBX
+cml0ZS1Ib3N0ICcnCiAgICBXcml0ZS1Ib3N0ICdbMC81XSDQodC60LDRh9C40LLQsNGOINGB0LLQ
+tdC20YPRjiDQv9GA0L7RiNC40LLQutGDINGBIEdpdEh1YicgLUZvcmVncm91bmRDb2xvciBXaGl0
+ZQogICAgTmV3LUl0ZW0gLUl0ZW1UeXBlIERpcmVjdG9yeSAtRm9yY2UgLVBhdGggJFNrZXRjaCB8
+IE91dC1OdWxsCiAgICBJbnZva2UtV2ViUmVxdWVzdCAtVXNlQmFzaWNQYXJzaW5nIC1VcmkgJElu
+b1VybCAtT3V0RmlsZSAkSW5vCiAgICAkZmlyc3QgPSBHZXQtQ29udGVudCAtUGF0aCAkSW5vIC1F
+bmNvZGluZyBVVEY4IC1Ub3RhbENvdW50IDMgfCBTZWxlY3QtU3RyaW5nIC1QYXR0ZXJuICd2XGQr
+KFwuXGQrKSsnCiAgICAkVmVyc2lvbiA9IGlmICgkZmlyc3QpIHsgJGZpcnN0Lk1hdGNoZXNbMF0u
+VmFsdWUgfSBlbHNlIHsgJycgfQogICAgT2sgItC/0L7Qu9GD0YfQuNC7ICRJbm8gJFZlcnNpb24i
+CgogICAgIyAtLS0tLS0tLS0tIDEuIGFyZHVpbm8tY2xpIC0tLS0tLS0tLS0KICAgIFN0ZXAgMSAn
+0JjQvdGB0YLRgNGD0LzQtdC90YLRiyDRgdCx0L7RgNC60LggKGFyZHVpbm8tY2xpKScKICAgIGlm
+ICgtbm90IChUZXN0LVBhdGggJENsaSkpIHsKICAgICAgICBOZXctSXRlbSAtSXRlbVR5cGUgRGly
+ZWN0b3J5IC1Gb3JjZSAtUGF0aCAkVG9vbHMgfCBPdXQtTnVsbAogICAgICAgICR6aXAgPSBKb2lu
+LVBhdGggJFRvb2xzICdhcmR1aW5vLWNsaS56aXAnCiAgICAgICAgT2sgJ9GB0LrQsNGH0LjQstCw
+0Y4gYXJkdWluby1jbGnigKYnCiAgICAgICAgSW52b2tlLVdlYlJlcXVlc3QgLVVzZUJhc2ljUGFy
+c2luZyAtVXJpICRDbGlVcmwgLU91dEZpbGUgJHppcAogICAgICAgIEV4cGFuZC1BcmNoaXZlIC1G
+b3JjZSAtUGF0aCAkemlwIC1EZXN0aW5hdGlvblBhdGggJFRvb2xzCiAgICAgICAgUmVtb3ZlLUl0
+ZW0gJHppcAogICAgfQogICAgT2sgJ9Cz0L7RgtC+0LLQvicKCiAgICAjIC0tLS0tLS0tLS0gMi4g
+0L/Qu9Cw0YLQsCBNNVN0YWNrIC0tLS0tLS0tLS0KICAgIFN0ZXAgMiAn0J/QsNC60LXRgiDQv9C7
+0LDRgtGLIE01U3RhY2sgKNCyINC/0LXRgNCy0YvQuSDRgNCw0LcgfjUwMCDQnNCRLCA14oCTMTUg
+0LzQuNC90YPRgiknCiAgICBDbGkgY29yZSB1cGRhdGUtaW5kZXgKICAgIENsaSBjb3JlIGluc3Rh
+bGwgbTVzdGFjazplc3AzMgogICAgT2sgJ9Cz0L7RgtC+0LLQvicKCiAgICAjIC0tLS0tLS0tLS0g
+My4g0LHQuNCx0LvQuNC+0YLQtdC60LAgLS0tLS0tLS0tLQogICAgU3RlcCAzICfQkdC40LHQu9C4
+0L7RgtC10LrQsCBNNVVuaWZpZWQnCiAgICBDbGkgbGliIHVwZGF0ZS1pbmRleAogICAgQ2xpIGxp
+YiBpbnN0YWxsIE01VW5pZmllZAogICAgT2sgJ9Cz0L7RgtC+0LLQvicKCiAgICAjINGA0LDQt9C0
+0LXQuyDQv9Cw0LzRj9GC0Lg6INC90YPQttC10L0g0YHQviBTUElGRlMgKNGC0LDQvCDRhdGA0LDQ
+vdGP0YLRgdGPINGB0YLRgNCw0L3QuNGG0YspCiAgICAkZnFibiA9ICRCb2FyZAogICAgdHJ5IHsK
+ICAgICAgICAkZCA9ICgmICRDbGkgYm9hcmQgZGV0YWlscyAtYiAkQm9hcmQgLS1mb3JtYXQganNv
+biB8IE91dC1TdHJpbmcpIHwgQ29udmVydEZyb20tSnNvbgogICAgICAgIGlmICgkZC5QU09iamVj
+dC5Qcm9wZXJ0aWVzLk5hbWUgLWNvbnRhaW5zICdib2FyZCcpIHsgJGQgPSAkZC5ib2FyZCB9CiAg
+ICAgICAgJG9wdCA9ICRkLmNvbmZpZ19vcHRpb25zIHwgV2hlcmUtT2JqZWN0IHsgJF8ub3B0aW9u
+IC1lcSAnUGFydGl0aW9uU2NoZW1lJyB9CiAgICAgICAgaWYgKCRvcHQpIHsKICAgICAgICAgICAg
+JHNlbCA9ICRvcHQudmFsdWVzIHwgV2hlcmUtT2JqZWN0IHsgJF8uc2VsZWN0ZWQgfQogICAgICAg
+ICAgICBpZiAoLW5vdCAoJHNlbCAtYW5kICRzZWwudmFsdWVfbGFiZWwgLW1hdGNoICdTUElGRlMn
+KSkgewogICAgICAgICAgICAgICAgJHNwID0gJG9wdC52YWx1ZXMgfCBXaGVyZS1PYmplY3QgeyAk
+Xy52YWx1ZV9sYWJlbCAtbWF0Y2ggJ1NQSUZGUycgfSB8IFNlbGVjdC1PYmplY3QgLUZpcnN0IDEK
+ICAgICAgICAgICAgICAgIGlmICgkc3ApIHsgJGZxYm4gPSAiJHtCb2FyZH06UGFydGl0aW9uU2No
+ZW1lPSQoJHNwLnZhbHVlKSI7IE9rICLRgNCw0LfQtNC10Lsg0L/QsNC80Y/RgtC4OiAkKCRzcC52
+YWx1ZV9sYWJlbCkiIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0gY2F0Y2ggeyBPayAn
+0YDQsNC30LTQtdC7INC/0LDQvNGP0YLQuDog0L/QviDRg9C80L7Qu9GH0LDQvdC40Y4nIH0KCiAg
+ICAjIC0tLS0tLS0tLS0gNC4g0L/QvtGA0YIgLS0tLS0tLS0tLQogICAgU3RlcCA0ICfQmNGJ0YMg
+0YHRgtC40Log0L3QsCBVU0InCiAgICB3aGlsZSAoLW5vdCAkUG9ydCkgewogICAgICAgICRhbGwg
+PSBAKEdldC1DaW1JbnN0YW5jZSBXaW4zMl9QblBFbnRpdHkgfCBXaGVyZS1PYmplY3QgeyAkXy5O
+YW1lIC1tYXRjaCAnXChDT01cZCtcKScgfSB8CiAgICAgICAgICAgIEZvckVhY2gtT2JqZWN0IHsg
+W3BzY3VzdG9tb2JqZWN0XUB7IFBvcnQgPSBbcmVnZXhdOjpNYXRjaCgkXy5OYW1lLCAnQ09NXGQr
+JykuVmFsdWU7IE5hbWUgPSAkXy5OYW1lIH0gfSkKICAgICAgICAkdXNiID0gQCgkYWxsIHwgV2hl
+cmUtT2JqZWN0IHsgJF8uTmFtZSAtbWF0Y2ggJ1VTQnxDSDl8Q0gzNHxDUDIxMHxTZXJpYWx8RVNQ
+fEpUQUcnIC1hbmQgJF8uTmFtZSAtbm90bWF0Y2ggJ0JsdWV0b290aCcgfSkKICAgICAgICBpZiAo
+JHVzYi5Db3VudCAtZXEgMCkgeyAkdXNiID0gQCgkYWxsIHwgV2hlcmUtT2JqZWN0IHsgJF8uTmFt
+ZSAtbm90bWF0Y2ggJ0JsdWV0b290aCcgfSkgfQoKICAgICAgICBpZiAoJHVzYi5Db3VudCAtZXEg
+MSkgewogICAgICAgICAgICAkUG9ydCA9ICR1c2JbMF0uUG9ydAogICAgICAgICAgICBPayAi0L3Q
+sNGI0ZHQuzogJCgkdXNiWzBdLk5hbWUpIgogICAgICAgIH0gZWxzZWlmICgkdXNiLkNvdW50IC1n
+dCAxKSB7CiAgICAgICAgICAgIFdyaXRlLUhvc3QgJyAgICAgINCd0LDQudC00LXQvdC+INC90LXR
+gdC60L7Qu9GM0LrQviDQv9C+0YDRgtC+0LI6JwogICAgICAgICAgICBmb3IgKCRpID0gMDsgJGkg
+LWx0ICR1c2IuQ291bnQ7ICRpKyspIHsgV3JpdGUtSG9zdCAoIiAgICAgICAgezB9KSB7MX0iIC1m
+ICgkaSArIDEpLCAkdXNiWyRpXS5OYW1lKSB9CiAgICAgICAgICAgICRuID0gUmVhZC1Ib3N0ICcg
+ICAgICDQndC+0LzQtdGAINC/0L7RgNGC0LAg0YHRgtC40LrQsCcKICAgICAgICAgICAgaWYgKCRu
+IC1tYXRjaCAnXlxkKyQnIC1hbmQgW2ludF0kbiAtZ2UgMSAtYW5kIFtpbnRdJG4gLWxlICR1c2Iu
+Q291bnQpIHsgJFBvcnQgPSAkdXNiW1tpbnRdJG4gLSAxXS5Qb3J0IH0KICAgICAgICB9IGVsc2Ug
+ewogICAgICAgICAgICBXcml0ZS1Ib3N0ICcgICAgICDQodGC0LjQuiDQvdC1INC90LDQudC00LXQ
+vS4nIC1Gb3JlZ3JvdW5kQ29sb3IgWWVsbG93CiAgICAgICAgICAgIFdyaXRlLUhvc3QgJyAgICAg
+IOKAoiDQv9C+0LTQutC70Y7Rh9C4INGB0YLQuNC6INC60LDQsdC10LvQtdC8IFVTQi1DINC4INCy
+0LrQu9GO0YfQuCDQtdCz0L4nCiAgICAgICAgICAgIFdyaXRlLUhvc3QgJyAgICAgIOKAoiDQutCw
+0LHQtdC70Ywg0LTQvtC70LbQtdC9INC/0LXRgNC10LTQsNCy0LDRgtGMINC00LDQvdC90YvQtSAo
+0L3QtSDRgtC+0LvRjNC60L4g0LfQsNGA0Y/QtNC60LApJwogICAgICAgICAgICBXcml0ZS1Ib3N0
+ICcgICAgICDigKIg0L3Rg9C20LXQvSDQtNGA0LDQudCy0LXRgCBDSDkxMDI6IGh0dHBzOi8vd3d3
+LndjaC1pYy5jb20vZG93bmxvYWRzL0NIMzQzU0VSX0VYRS5odG1sJwogICAgICAgICAgICBSZWFk
+LUhvc3QgJyAgICAgINCd0LDQttC80LggRW50ZXIsINGH0YLQvtCx0Ysg0L/QvtC40YHQutCw0YLR
+jCDRgdC90L7QstCwJyB8IE91dC1OdWxsCiAgICAgICAgfQogICAgfQoKICAgICMgLS0tLS0tLS0t
+LSA1LiDRgdCx0L7RgNC60LAg0Lgg0L/RgNC+0YjQuNCy0LrQsCAtLS0tLS0tLS0tCiAgICBTdGVw
+IDUgItCh0L7QsdC40YDQsNGOINC4INC/0YDQvtGI0LjQstCw0Y4gKCRQb3J0KS4g0J3QtSDQvtGC
+0LrQu9GO0YfQsNC5INGB0YLQuNC6ISIKICAgIENsaSBjb21waWxlIC0tZnFibiAkZnFibiAtLXVw
+bG9hZCAtcCAkUG9ydCAkU2tldGNoCn0KY2F0Y2ggewogICAgV3JpdGUtSG9zdCAnJwogICAgV3Jp
+dGUtSG9zdCAkXy5FeGNlcHRpb24uTWVzc2FnZSAtRm9yZWdyb3VuZENvbG9yIFJlZAogICAgV3Jp
+dGUtSG9zdCAnJwogICAgV3JpdGUtSG9zdCAn0KfRgtC+INC/0YDQvtCy0LXRgNC40YLRjDonIC1G
+b3JlZ3JvdW5kQ29sb3IgWWVsbG93CiAgICBXcml0ZS1Ib3N0ICcgIOKAoiDQtdGB0YLRjCDQuNC9
+0YLQtdGA0L3QtdGCICjQvdGD0LbQtdC9INGC0L7Qu9GM0LrQviDQv9GA0Lgg0L/QtdGA0LLQvtC8
+INC30LDQv9GD0YHQutC1KScKICAgIFdyaXRlLUhvc3QgJyAg4oCiINC30LDQutGA0YvRgiBBcmR1
+aW5vIElERSDQuCDQtNGA0YPQs9C40LUg0L/RgNC+0LPRgNCw0LzQvNGLLCDQutC+0YLQvtGA0YvQ
+tSDQtNC10YDQttCw0YIg0L/QvtGA0YInCiAgICBXcml0ZS1Ib3N0ICcgIOKAoiDQtNGA0YPQs9C+
+0Lkg0LrQsNCx0LXQu9GMINC40LvQuCDQtNGA0YPQs9C+0LkgVVNCLdGA0LDQt9GK0ZHQvCcKICAg
+IFdyaXRlLUhvc3QgJyAg4oCiINGD0YHRgtCw0L3QvtCy0LvQtdC9INC00YDQsNC50LLQtdGAIENI
+OTEwMjogaHR0cHM6Ly93d3cud2NoLWljLmNvbS9kb3dubG9hZHMvQ0gzNDNTRVJfRVhFLmh0bWwn
+CiAgICBXcml0ZS1Ib3N0ICcgIOKAoiDQt9Cw0L/Rg9GB0YLQuCBpbnN0YWxsLmJhdCDQtdGJ0ZEg
+0YDQsNC3JwogICAgZXhpdCAxCn0KCldyaXRlLUhvc3QgJycKV3JpdGUtSG9zdCAnPT09PT09PT09
+PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PScgLUZvcmVncm91bmRDb2xvciBH
+cmVlbgpXcml0ZS1Ib3N0ICIgINCT0L7RgtC+0LLQviEg0J/RgNC+0YjQuNCy0LrQsCAkVmVyc2lv
+biDQvdCwINGB0YLQuNC60LUuIiAtRm9yZWdyb3VuZENvbG9yIEdyZWVuCldyaXRlLUhvc3QgJyAg
+0J/QvtC00LrQu9GO0YfQuNGB0Ywg0LogV2ktRmkgwqtNNVN0aWNrwrsgKNC/0LDRgNC+0LvRjCAx
+MjM0NTY3OCknIC1Gb3JlZ3JvdW5kQ29sb3IgR3JlZW4KV3JpdGUtSG9zdCAnICDQuCDQvtGC0LrR
+gNC+0LkgaHR0cDovLzE5Mi4xNjguNC4xJyAtRm9yZWdyb3VuZENvbG9yIEdyZWVuCldyaXRlLUhv
+c3QgJz09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0nIC1Gb3Jl
+Z3JvdW5kQ29sb3IgR3JlZW4KZXhpdCAwCg==

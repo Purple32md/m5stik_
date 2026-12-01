@@ -1,4 +1,1 @@
-*.ps1 text eol=lf
 *.ino text eol=crlf
-# install.bat хранится как есть (CRLF), чтобы GitHub отдавал его с CRLF
-install.bat -text

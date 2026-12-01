@@ -1,0 +1,374 @@
+## 1 разделители
+\( x^2+5x=0 \)
+---
+\[
+x^2+5x=0
+\]
+---
+$x^2+5x=0$
+---
+$$x^2+5x=0$$
+---
+Решим уравнение \(x^2+5x=0\), где $x$ — неизвестное.
+## 2 операции
+a+b
+a-b
+a\cdot b
+a\times b
+a\div b
+a:b
+a\pm b
+a\mp b
+a=b
+a\neq b
+a\approx b
+a\equiv b
+a>b
+a<b
+a\geq b
+a\leq b
+a\gg b
+a\ll b
+a\propto b
+## 3 степени
+x^2
+x^3
+x^{10}
+x^{-2}
+x^{n+1}
+x_1
+x_2
+x_{12}
+x_{n+1}
+x_1^2
+x^{2n+1}
+a^{b^c}
+10^{-5}
+## 4 дроби
+\frac{a}{b}
+\dfrac{a}{b}
+\tfrac{a}{b}
+\frac{1}{2}
+\frac{x+2}{x-3}
+\frac{-b\pm\sqrt{D}}{2a}
+\frac{\frac{a}{b}}{\frac{c}{d}}
+\frac{1}{1+\frac{1}{x}}
+\frac{x^2+2x+1}{x-5}
+\[ \frac{-b\pm\sqrt{D}}{2a} \]
+## 5 корни
+\sqrt{x}
+\sqrt{10}
+\sqrt{x^2+y^2}
+\sqrt[3]{x}
+\sqrt[4]{16}
+\sqrt[n]{a}
+\sqrt{\frac{a}{b}}
+\sqrt{1+\sqrt{2}}
+\sqrt{x^{2}+4x+4}
+\[ \sqrt[n]{\frac{x^2+1}{x-2}} \]
+## 6 скобки
+(x+1)
+[x+1]
+\{x+1\}
+\left(x+1\right)
+\left[x+1\right]
+\left\{x+1\right\}
+|x|
+\left|x-5\right|
+\lvert x\rvert
+\lVert x\rVert
+\left(\frac{a}{b}\right)^2
+\big(x\big)
+\Big(x\Big)
+\bigg(x\bigg)
+\Bigg(x\Bigg)
+## 7 греческие
+\alpha \beta \gamma \delta \epsilon \varepsilon \zeta \eta \theta \vartheta \iota \kappa \lambda \mu
+\nu \xi \pi \varpi \rho \varrho \sigma \varsigma \tau \upsilon \phi \varphi \chi \psi \omega
+\Gamma \Delta \Theta \Lambda \Xi \Pi \Sigma \Upsilon \Phi \Psi \Omega
+\[ \alpha,\beta,\gamma,\delta,\pi,\rho,\mu,\omega,\Delta,\Omega \]
+## 8 тригонометрия
+\sin x
+\cos x
+\tan x
+\cot x
+\tg x
+\ctg x
+\arcsin x
+\arccos x
+\arctan x
+\sin^2\alpha+\cos^2\alpha=1
+\tan\alpha=\frac{\sin\alpha}{\cos\alpha}
+\log x
+\log_2{x}
+\log_a b
+\lg x
+\ln x
+e^x
+\exp(x)
+## 9 геометрия
+\angle ABC
+\triangle ABC
+AB\parallel CD
+AB\perp CD
+\triangle ABC\sim\triangle DEF
+AB\cong CD
+90^\circ
+180^\circ
+\overline{AB}
+\overrightarrow{AB}
+\vec{a}
+\widehat{AB}
+\pi r^2
+S=\frac{1}{2}ah
+c^2=a^2+b^2
+V=\frac{4}{3}\pi r^3
+## 10 символы
+\infty \in \notin \subset \subseteq \supset \supseteq \cup \cap \emptyset \varnothing
+\forall \exists \nexists \neg \land \lor \therefore \because \partial \nabla
+\circ \bullet \star \oplus \otimes \ldots \cdots \vdots \ddots
+\mathbb{R} \mathbb{N} \mathbb{Z} \mathbb{Q} \mathbb{C}
+## 11 стрелки
+\rightarrow \leftarrow \leftrightarrow \Rightarrow \Leftarrow \Leftrightarrow
+\longrightarrow \longleftarrow \Longrightarrow \Longleftrightarrow \longleftrightarrow
+\uparrow \downarrow \mapsto \to
+## 12 физика
+v=\frac{s}{t}
+a=\frac{v-v_0}{t}
+F=ma
+F_{\text{тяж}}=mg
+F_{\text{тр}}=\mu N
+F=kx
+p=mv
+\vec{p}=m\vec{v}
+\vec{F}\Delta t=\Delta\vec{p}
+m_1v_1+m_2v_2=(m_1+m_2)u
+E_k=\frac{mv^2}{2}
+E_p=mgh
+E=\frac{kx^2}{2}
+A=Fs\cos\alpha
+P=\frac{A}{t}
+\rho=\frac{m}{V}
+p=\rho gh
+I=\frac{U}{R}
+R=\rho\frac{l}{S}
+Q=I^2Rt
+Q=cm\Delta T
+\eta=\frac{A_{\text{пол}}}{A_{\text{затр}}}\cdot100\%
+F=G\frac{m_1m_2}{r^2}
+E=mc^2
+\[ \boxed{m_1v_1+m_2v_2=(m_1+m_2)u} \]
+## 13 системы
+\begin{cases}
+x+y=10\\
+x-y=4
+\end{cases}
+---
+\[ \begin{cases} x+y=10\\ x-y=4 \end{cases} \]
+---
+\begin{cases}
+x^2+y^2=25\\
+xy=12
+\end{cases}
+## 14 многострочные
+\begin{aligned}
+x^2-5x+6&=0\\
+D&=25-24=1\\
+x_1&=2\\
+x_2&=3
+\end{aligned}
+---
+\[ \begin{aligned} x^2-5x+6&=0\\ D&=25-24=1\\ x_1&=2\\ x_2&=3 \end{aligned} \]
+---
+\begin{align}
+a&=b+c\\
+d&=e
+\end{align}
+---
+\begin{gathered}
+x=1\\
+y=2
+\end{gathered}
+---
+\begin{array}{lcr}
+a & b & c\\
+1 & 2 & 3
+\end{array}
+---
+\begin{split}
+a&=b\\
+&=c
+\end{split}
+## 15 интегралы
+\int f(x)\,dx
+\int_0^1 x^2\,dx
+\iint f(x,y)\,dx\,dy
+\iiint f(x,y,z)\,dV
+\oint f(z)\,dz
+\lim_{x\to0}\frac{\sin x}{x}
+\lim_{n\to\infty}\frac{1}{n}
+f'(x)
+f''(x)
+\frac{dy}{dx}
+\frac{d^2y}{dx^2}
+\frac{\partial f}{\partial x}
+\[ \int_0^1\frac{x^2}{\sqrt{1+x^2}}\,dx \]
+## 16 суммы
+\sum_{k=1}^{n}k^2
+\prod_{i=1}^{n}a_i
+\sum_{n=0}^{\infty}\frac{x^n}{n!}
+n!
+n!!
+\binom{n}{k}
+C_n^k
+A_n^k
+P_n
+\[ \sum_{n=0}^{\infty}\frac{x^n}{n!}=e^x \]
+## 17 матрицы
+\begin{matrix}
+a&b\\
+c&d
+\end{matrix}
+---
+\begin{pmatrix}
+a&b\\
+c&d
+\end{pmatrix}
+---
+\begin{bmatrix}
+1&2\\
+3&4
+\end{bmatrix}
+---
+\begin{vmatrix}
+a&b\\
+c&d
+\end{vmatrix}
+---
+\begin{Vmatrix}
+a&b\\
+c&d
+\end{Vmatrix}
+---
+\[ \begin{pmatrix} 1&2&3\\ 4&5&6\\ 7&8&9 \end{pmatrix} \]
+## 18 оформление
+\boxed{x=5}
+\fbox{Ответ}
+\text{Ответ}
+\text{кг}
+\text{м/с}
+\mathrm{ABC}
+\mathbf{ABC}
+\mathit{ABC}
+\mathcal{ABC}
+\mathbb{ABC}
+\mathsf{ABC}
+\mathtt{ABC}
+\boldsymbol{\alpha}
+\underline{x}
+\overline{x}
+\bar{x}
+\hat{x}
+\widehat{x+y}
+\tilde{x}
+\widetilde{x+y}
+\dot{x}
+\ddot{x}
+\vec{x}
+\overbrace{a+b+c}^{n}
+\underbrace{a+b+c}_{n}
+\overset{a}{=}
+\underset{a}{=}
+\cancel{x}
+\bcancel{x}
+\xcancel{x}
+\phantom{x}
+## 19 пробелы
+a\,b\:c\;d\!e\quad f\qquad g\ h
+\% \$ \# \& \_ \{ \} \backslash
+\displaystyle x \textstyle x \scriptstyle x \scriptscriptstyle x
+\color{red}{x}
+\textcolor{red}{x}
+## 20 сложная
+\[
+\boxed{
+\frac{
+    \sqrt[3]{x^{2}+\frac{a_1}{b_2}}
+    +\sum_{k=1}^{n}k^2
+}{
+    \sqrt{1+\frac{x^2}{y^2}}
+    -\frac{-b\pm\sqrt{b^2-4ac}}{2a}
+}
+}
+\]
+---
+\[ \boxed{ \frac{ \sqrt[3]{x^{2}+\frac{a_1}{b_2}} +\sum_{k=1}^{n}k^2 }{ \sqrt{1+\frac{x^2}{y^2}} -\frac{-b\pm\sqrt{b^2-4ac}}{2a} } } \]
+## 21 ответ ChatGPT целиком
+### Решение
+Дано квадратное уравнение:
+```
+\begin{cases}
+x+y=10\\
+x-y=4
+\end{cases}
+```
+**Ответ:** \(x=7,\ y=3\)
+---
+Найдём дискриминант:
+
+\[
+D=b^2-4ac=25-24=1
+\]
+
+Тогда корни:
+
+\[
+x_{1,2}=\frac{-b\pm\sqrt{D}}{2a}
+\]
+
+- \(x_1=2\)
+- \(x_2=3\)
+---
+{"text":"\\frac{a}{b}+\\sqrt{x}"}
+---
+\\frac{1}{2}+\\alpha
+## 22 некорректный LaTeX
+\frac{a}{
+---
+\sqrt[3{x}
+---
+\left( x
+---
+}}}{{{
+---
+\begin{cases} x
+---
+\unknowncmd{abc} + \foo
+---
+\frac{\frac{\frac{\frac{\frac{\frac{\frac{\frac{\frac{\frac{1}{2}}{3}}{4}}{5}}{6}}{7}}{8}}{9}}{10}}{11}
+## 23 старый простой синтаксис
+x = (-b ± √(b^2 - 4ac))/(2a)
+(a+b)/(c-d)
+x^(n+1) + a_(n+1)
+√2 + √(x+1) + sqrt(5)
+∑_(i=1)^n i = (n(n+1))/2
+lim_(x→0) (sin x)/x = 1
+H2SO4 + 2NaOH -> Na2SO4 + 2H2O
+SO4^(2-) + Na^+
+CuSO4*5H2O
+v = 20 м/с, a = 2 м/с2, S = 5 см2
+v_max = 10, T_кон = 300
+Дано: m = 2 кг
+Решение:
+Ответ: 5 Дж
+x <= 5, y >= 3, z != 0, a +- b, A => B
+---
+### Заголовок
+**жирный** и обычный
+- пункт списка
+## 24 не влезает на экран
+\[ \begin{pmatrix} 1000&2000&3000&4000&5000&6000&7000&8000&9000&10000&11000&12000 \end{pmatrix} \]
+---
+\[ \begin{aligned} a_1&=1\\ a_2&=2\\ a_3&=3\\ a_4&=4\\ a_5&=5\\ a_6&=6\\ a_7&=7\\ a_8&=8 \end{aligned} \]
+---
+\[ x=\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\frac{1}{5}+\frac{1}{6}+\frac{1}{7}+\frac{1}{8}+\frac{1}{9}+\frac{1}{10}+\frac{1}{11}+\frac{1}{12} \]

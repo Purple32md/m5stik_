@@ -1,5 +1,5 @@
 /*
- *  M5StickC Plus2 — шпаргалка с формулами по Wi-Fi            v1.5
+ *  M5StickC Plus2 — шпаргалка с формулами по Wi-Fi            v1.5 beta release
  *
  *  Как работает:
  *   • стик поднимает свою Wi-Fi точку и веб-страницу http://192.168.4.1
@@ -155,7 +155,7 @@ summary{cursor:pointer;color:var(--fg);font-weight:600}
 details p{margin:8px 0}
 code{background:var(--btn);color:var(--fg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
 </style></head><body>
-<header><h1><b>purple</b> · формулы</h1><span class="ver">v1.5</span></header>
+<header><h1><b>purple</b> · формулы</h1><span class="ver">v1.5 beta release</span></header>
 <div class="lbl"><span>Текст</span><button class="lnk" id="wipe" type="button">стереть поле</button></div>
 <textarea id="src" placeholder="Вставь ответ ChatGPT как есть или пиши сам: x = (-b ± √(b^2 - 4ac))/(2a)"></textarea>
 <div class="lbl"><span>Шаблоны и символы</span><span>← листай →</span></div>
@@ -174,7 +174,7 @@ code{background:var(--btn);color:var(--fg);padding:1px 5px;border-radius:4px;bor
 <div class="btns"><button class="big" id="send">Показать на экране</button><button class="big clr" id="clear">Очистить</button></div>
 </div></div>
 <details><summary>Как писать формулы</summary>
-<p><b>Из ChatGPT</b>: под ответом нажми «Копировать» и вставь сюда весь текст как есть. Понимает <code>\[ … \]</code>, <code>\( … \)</code>, <code>$…$</code>, <code>$$…$$</code>, <code>\frac</code>, <code>\sqrt[3]{}</code>, <code>\boxed{}</code>, <code>\cdot \pm \neq \le \to \infty</code>, греческие буквы, <code>\text{}</code>, <code>\left( \right)</code>, системы <code>\begin{cases}</code>, <code>aligned</code>, матрицы, <code>\vec</code>, <code>\overline</code>, <code>\lim_{x\to0}</code>, <code>^\circ</code>, химию <code>\ce{H2SO4}</code>, а ещё <code>**жирный**</code>, заголовки <code>###</code> и списки. Формулы встают по центру; длинные сначала чуть уменьшаются, потом переносятся по знакам = + −.</p>
+<p><b>Из ChatGPT</b>: под ответом нажми «Копировать» и вставь сюда весь текст как есть. Понимает <code>\[ … \]</code>, <code>\( … \)</code>, <code>$…$</code>, <code>$$…$$</code>, <code>\frac</code>, <code>\sqrt[3]{}</code>, <code>\boxed{}</code>, <code>\cdot \pm \neq \le \to \infty</code>, греческие буквы, <code>\text{}</code>, <code>\left( \right)</code>, системы <code>\begin{cases}</code>, <code>aligned</code>, матрицы, <code>\vec</code>, <code>\overline</code>, <code>\lim_{x\to0}</code>, <code>^\circ</code>, химию <code>\ce{H2SO4}</code>, а ещё <code>**жирный**</code>, заголовки <code>###</code> и списки. Ещё: <code>\cancel</code>, <code>\overbrace</code>/<code>\underbrace</code>, <code>\binom</code>, <code>\iint</code>, точки и значки над буквами (<code>\dot \ddot \hat \tilde</code>), <code>\big(</code>…<code>\Bigg(</code>, <code>array</code>, <code>gathered</code>, <code>split</code>. Можно вставлять блоки <code>```</code> из ChatGPT и текст из JSON — лишнее уберётся само. Формулы встают по центру; длинные сначала чуть уменьшаются, потом переносятся по знакам = + −. Если формула всё равно шире или выше экрана — она режется на части, их листают кнопками (стрелки по краям показывают, где продолжение).</p>
 <p><code>a/b</code> — дробь. Берётся по одному «слову» с каждой стороны, для выражений ставьте скобки: <code>(a+b)/(c-d)</code>, <code>(sin α)/(cos α)</code>. <code>a / b</code> с пробелами — обычная косая черта.</p>
 <p><code>x^2</code>, <code>x^(n+1)</code> — степень. <code>x_1</code>, <code>a_(n+1)</code> — индекс.</p>
 <p><code>√2</code>, <code>√(x+1)</code> — корень. <code>∑_(i=1)^n</code>, <code>∫_a^b</code>, <code>lim_(x→0)</code> — пределы.</p>
@@ -193,7 +193,7 @@ const font=(s,b)=>(b?'bold ':'')+s+'px '+FONT;
 const met=s=>({a:Math.round(s*.76),d:Math.round(s*.24)});
 const tw=(t,s,b)=>{mc.font=font(s,b);return mc.measureText(t).width;};
 const OPS=new Set([...'+-−±∓·×÷∪∩']),RELS=new Set([...'=<>≤≥≠≈≡≅∼∝→←↔⇒⇐⇔⇌∈∉⊂⊆⊃⊄↦']);
-const LIM=new Set(['∑','∏','lim','max','min','→','⇌']),BIG=new Set([...'∑∏∫∬∮']);
+const LIM=new Set(['∑','∏','lim','max','min','→','⇌','lim inf','lim sup','sup','inf',...'⋃⋂⨁⨂⨀⨄⨆∐⋁⋀']),BIG=new Set([...'∑∏∫∬∭∮⨌⋃⋂⨁⨂⨀⨄⨆∐⋁⋀']);
 const ATOM=/[\p{L}\p{N}.,'′″]/u,CYR=/^[а-яё]+$/i,LABEL=/^\s*(Задача\s*\d*[.:]|\p{L}{1,14}(?:\s\d+)?:)/u;
 
 /* ---------- разбор простого синтаксиса (a/b, x^2, H2SO4) в дерево ---------- */
@@ -212,15 +212,20 @@ function addScript(b,k,arg){
   if(b.t==='s'&&!b[k]){b[k]=arg;return b;}
   return{t:'s',base:b,sup:k==='sup'?arg:null,sub:k==='sub'?arg:null};
 }
-function parseArg(s,i,scripts){
+function parseArg(s,i,scripts,isScr){
   let n;
+  if(isScr){   /* индекс/степень как в LaTeX: x_1v → x₁v, I^2Rt → I²Rt; число целиком, кириллица словом, латиница — 1 буква (или слово от 3 букв: v_max) */
+    const m=/^[+\-−]?\d+(?:[.,]\d+)?/.exec(s.slice(i,i+30))||/^[а-яё]+/i.exec(s.slice(i,i+30))||/^[a-zA-Z]{3,}(?![\p{N}])/u.exec(s.slice(i,i+30))||/^[a-zA-Z]/.exec(s.slice(i,i+2));
+    if(m){n={t:'x',s:m[0].replace(/^-/,'−')};i+=m[0].length;
+      while((s[i]==='^'||s[i]==='_')&&argOk(s,i+1)){const r=parseArg(s,i+1,false,true);n=addScript(n,s[i]==='^'?'sup':'sub',r.n);i=r.i;}
+      return{n,i};}}
   if(s[i]==='('||s[i]==='{'){const r=parseSeq(s,i+1,s[i]==='('?')':'}');n={t:s[i]==='('?'p':'g',c:seq(r.items)};i=r.i;}
   else if(s[i]==='√'){const r=parseArg(s,i+1);n={t:'q',c:r.n};i=r.i;}
   else if(s[i]==='\\'&&i+1<s.length){n={t:'x',s:s[i+1]};i+=2;}
   else{let j=i;if('+-−'.includes(s[j]))j++;while(j<s.length&&ATOM.test(s[j]))j++;
     while(j>i+1&&/[.,]/.test(s[j-1]))j--;if(j===i)j=i+1;n={t:'x',s:s.slice(i,j)};i=j;
     if(isWord(n)&&s[i]==='('){const r=parseSeq(s,i+1,')');n={t:'seq',items:[n,{t:'p',c:seq(r.items)}]};i=r.i;}}
-  if(scripts)while((s[i]==='^'||s[i]==='_')&&argOk(s,i+1)){const r=parseArg(s,i+1);n=addScript(n,s[i]==='^'?'sup':'sub',r.n);i=r.i;}
+  if(scripts)while((s[i]==='^'||s[i]==='_')&&argOk(s,i+1)){const r=parseArg(s,i+1,false,true);n=addScript(n,s[i]==='^'?'sup':'sub',r.n);i=r.i;}
   return{n,i};
 }
 function parseSeq(s,i,stop){
@@ -232,7 +237,7 @@ function parseSeq(s,i,stop){
     if(c==='\\'&&i+1<s.length){a.push({t:'x',s:s[i+1]});i+=2;continue;}
     if(c==='('||c==='{'){const r=parseSeq(s,i+1,c==='('?')':'}');a.push({t:c==='('?'p':'g',c:seq(r.items)});i=r.i;continue;}
     if(c==='√'&&argOk(s,i+1)){const r=parseArg(s,i+1);a.push({t:'q',c:r.n});i=r.i;continue;}
-    if((c==='^'||c==='_')&&argOk(s,i+1)){const b=popBase(a),r=parseArg(s,i+1);a.push(addScript(b,c==='^'?'sup':'sub',r.n));i=r.i;continue;}
+    if((c==='^'||c==='_')&&argOk(s,i+1)){const b=popBase(a),r=parseArg(s,i+1,false,true);a.push(addScript(b,c==='^'?'sup':'sub',r.n));i=r.i;continue;}
     if(c==='/'&&argOk(s,i+1)&&a.length&&a[a.length-1]!=='sp'){const p=a[a.length-1];
       if(!(p.t==='x'&&CYR.test(p.s)&&/[а-яё]/i.test(s[i+1]))){const n=popBase(a),r=parseArg(s,i+1,true);a.push({t:'f',n,d:r.n});i=r.i;continue;}}
     if(ATOM.test(c)){let j=i+1;while(j<s.length&&ATOM.test(s[j]))j++;a.push({t:'x',s:s.slice(i,j)});i=j;continue;}
@@ -253,37 +258,68 @@ const TX={cdot:'·',cdotp:'·',times:'×',div:'÷',pm:'±',mp:'∓',ast:'∗',st
   alpha:'α',beta:'β',gamma:'γ',delta:'δ',epsilon:'ε',varepsilon:'ε',zeta:'ζ',eta:'η',theta:'θ',vartheta:'ϑ',iota:'ι',kappa:'κ',lambda:'λ',mu:'μ',nu:'ν',xi:'ξ',pi:'π',varpi:'ϖ',
   rho:'ρ',varrho:'ϱ',sigma:'σ',varsigma:'ς',tau:'τ',upsilon:'υ',phi:'φ',varphi:'φ',chi:'χ',psi:'ψ',omega:'ω',
   Gamma:'Γ',Delta:'Δ',Theta:'Θ',Lambda:'Λ',Xi:'Ξ',Pi:'Π',Sigma:'Σ',Upsilon:'Υ',Phi:'Φ',Psi:'Ψ',Omega:'Ω'};
-const FN=new Set('sin cos tan tg cot ctg sec csc arcsin arccos arctan arctg arcctg sinh cosh tanh sh ch th cth ln lg log exp det dim ker arg deg gcd lcm sgn mod bmod max min lim sup inf Pr'.split(' '));
-const SKIP=new Set('displaystyle textstyle scriptstyle scriptscriptstyle limits nolimits nonumber notag big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr Biggl Biggr hline centering noindent'.split(' '));
-const DROP1=new Set('label hspace vspace phantom hphantom vphantom color cline'.split(' '));
-const TEXTCMD=new Set('text textrm textup textnormal textit mbox hbox mathrm mathit mathsf mathtt texttt mathcal mathscr mathfrak emph operatorname'.split(' '));
+Object.assign(TX,{iiint:'∭',iiiint:'⨌',idotsint:'∫⋯∫',longleftrightarrow:'↔',longmapsto:'↦',backslash:'\\',textbackslash:'\\',
+  aleph:'ℵ',beth:'ℶ',Re:'ℜ',Im:'ℑ',wp:'℘',top:'⊤',bot:'⊥',vdash:'⊢',dashv:'⊣',models:'⊨',asymp:'≍',doteq:'≐',prec:'≺',succ:'≻',preceq:'⪯',succeq:'⪰',
+  bigcup:'⋃',bigcap:'⋂',bigoplus:'⨁',bigotimes:'⨂',bigodot:'⨀',biguplus:'⨄',bigsqcup:'⨆',bigvee:'⋁',bigwedge:'⋀',coprod:'∐',amalg:'⨿',
+  dagger:'†',ddagger:'‡',S:'§',P:'¶',copyright:'©',pounds:'£',euro:'€',yen:'¥',textdegree:'°',textperthousand:'‰',textmu:'µ',textohm:'Ω',
+  lbrack:'[',rbrack:']',ulcorner:'⌜',urcorner:'⌝',llcorner:'⌞',lrcorner:'⌟',
+  nleq:'≰',ngeq:'≱',nless:'≮',ngtr:'≯',nleqslant:'≰',ngeqslant:'≱',nsubseteq:'⊈',nsupseteq:'⊉',nparallel:'∦',nmid:'∤',ncong:'≇',nsim:'≁',notni:'∌',
+  leadsto:'⇝',hookrightarrow:'↪',hookleftarrow:'↩',Uparrow:'⇑',Downarrow:'⇓',updownarrow:'↕',Updownarrow:'⇕',nearrow:'↗',searrow:'↘',swarrow:'↙',nwarrow:'↖',
+  rightrightarrows:'⇉',leftleftarrows:'⇇',leftrightarrows:'⇆',rightleftarrows:'⇄',rightharpoonup:'⇀',rightharpoondown:'⇁',leftharpoonup:'↼',leftharpoondown:'↽',
+  leftrightharpoons:'⇋',curvearrowright:'↷',curvearrowleft:'↶',circlearrowright:'↻',circlearrowleft:'↺',twoheadrightarrow:'↠',Lleftarrow:'⇚',Rrightarrow:'⇛',
+  dotsm:'⋯',dotsi:'⋯',dotso:'…',smallsetminus:'∖',complement:'∁',
+  varkappa:'ϰ',digamma:'ϝ',omicron:'ο',Alpha:'A',Beta:'B',Epsilon:'E',Zeta:'Z',Eta:'H',Iota:'I',Kappa:'K',Mu:'M',Nu:'N',Omicron:'O',Rho:'P',Tau:'T',Chi:'X',
+  varGamma:'Γ',varDelta:'Δ',varTheta:'Θ',varLambda:'Λ',varXi:'Ξ',varPi:'Π',varSigma:'Σ',varUpsilon:'Υ',varPhi:'Φ',varPsi:'Ψ',varOmega:'Ω',
+  sqcup:'⊔',sqcap:'⊓',uplus:'⊎',wr:'≀',diamond:'⋄',triangleleft:'◁',triangleright:'▷',bigtriangleup:'△',bigtriangledown:'▽',vartriangle:'△',
+  odot:'⊙',ominus:'⊖',oslash:'⊘',bigcirc:'○',centerdot:'·',ltimes:'⋉',rtimes:'⋊',divideontimes:'⋇',
+  lessgtr:'≶',gtrless:'≷',leqq:'≦',geqq:'≧',lesssim:'≲',gtrsim:'≳',approxeq:'≊',thickapprox:'≈',thicksim:'∼',backsim:'∽',eqsim:'≂',circeq:'≗',
+  triangleq:'≜',coloneqq:'≔',coloneq:'≔',eqqcolon:'≕',Coloneqq:'⩴',sqsubset:'⊏',sqsupset:'⊐',sqsubseteq:'⊑',sqsupseteq:'⊒',Subset:'⋐',Supset:'⋑',
+  subsetneq:'⊊',supsetneq:'⊋',sphericalangle:'∢',diameter:'⌀',mho:'℧',eth:'ð',imath:'ı',jmath:'ȷ',hslash:'ℏ',
+  blacktriangle:'▲',blacktriangledown:'▼',lozenge:'◊',blacklozenge:'⧫',bigstar:'★',clubsuit:'♣',diamondsuit:'♢',heartsuit:'♡',spadesuit:'♠',
+  flat:'♭',natural:'♮',sharp:'♯',surd:'√',intercal:'⊺',barwedge:'⊼',veebar:'⊻',cdotp:'·',ldotp:'.',textellipsis:'…',
+  owns:'∋'});
+const FN=new Set('sin cos tan tg cot ctg sec csc arcsin arccos arctan arctg arcctg sinh cosh tanh coth sech csch cosec arccot arcsec arccsc arsh arch arth sh ch th cth ln lg log exp det dim ker arg deg gcd lcm sgn mod bmod max min lim sup inf Pr'.split(' '));
+const SKIP=new Set('displaystyle textstyle scriptstyle scriptscriptstyle limits nolimits nonumber notag hline centering noindent allowbreak nobreak strut mathstrut relax protect normalsize small large Large huge left. displaybreak'.split(' '));
+const DROP1=new Set('label hspace vspace vphantom color cline eqref ref'.split(' '));
+const DIMCMD=new Set('kern mkern hskip mskip mspace hspace* vskip'.split(' '));     /* \kern2pt — съесть размер */
+const BIGD={big:1.3,bigl:1.3,bigr:1.3,bigm:1.3,Big:1.65,Bigl:1.65,Bigr:1.65,Bigm:1.65,bigg:2,biggl:2,biggr:2,biggm:2,Bigg:2.4,Biggl:2.4,Biggr:2.4,Biggm:2.4};
+const ACC={overline:'bar',bar:'bar',widebar:'bar',hat:'hat',widehat:'hat',tilde:'tilde',widetilde:'tilde',check:'check',widecheck:'check',breve:'breve',
+  acute:'acute',grave:'grave',dot:'dot',ddot:'ddot',dddot:'dddot',mathring:'ring',vec:'vec',overrightarrow:'vec',overleftarrow:'lvec',overleftrightarrow:'lrvec',
+  underline:'under',underrightarrow:'under',underleftarrow:'under'};
+const TEXTCMD=new Set('text textrm textup textnormal textit textsf textsc textsl textmd mbox hbox mathrm mathit mathsf mathtt texttt mathcal mathscr mathfrak mathnormal emph operatorname'.split(' '));
 const BOLDCMD=new Set('textbf mathbf bf boldsymbol bm pmb'.split(' '));
 const BB={R:'ℝ',N:'ℕ',Z:'ℤ',Q:'ℚ',C:'ℂ'};
 const ALIGNENV=new Set('aligned align alignat alignedat gathered gather split multline eqnarray equation flalign'.split(' '));
 const DELIMENV={cases:['{',''],dcases:['{',''],rcases:['','}'],pmatrix:['(',')'],bmatrix:['[',']'],Bmatrix:['{','}'],vmatrix:['|','|'],Vmatrix:['‖','‖']};
-let S='',I=0,KS=false;                       /* KS: сохранять пробелы (LaTeX без $…$, вперемешку с текстом) */
+let S='',I=0,KS=false,DEP=0;                /* DEP: глубина вложенности (защита от слишком глубоких формул) */                       /* KS: сохранять пробелы (LaTeX без $…$, вперемешку с текстом) */
 const ws=()=>{while(I<S.length&&/\s/.test(S[I]))I++;};
-function cmdName(){const m=/^\\([a-zA-Z]+|[\s\S])?/.exec(S.slice(I,I+40));I+=m[0].length;return m[1]||'';}
+function cmdName(){const m=/^\\([a-zA-Z]+|[\s\S])?/.exec(S.slice(I,I+40));I+=m[0].length;
+  if(KS&&/^(lvert|lVert|langle|lfloor|lceil|lbrace|lbrack)$/.test(m[1]))while(I<S.length&&/[ \t]/.test(S[I]))I++;   /* «\lvert x» → без пробела */
+  return m[1]||'';}
 function peekName(){const j=I,n=cmdName();I=j;return n;}
 function braceRaw(){ws();if(S[I]!=='{')return I<S.length?S[I++]:'';let d=0,j=I;
   for(;j<S.length;j++){if(S[j]==='\\'){j++;continue;}if(S[j]==='{')d++;else if(S[j]==='}'&&--d===0)break;}
   const t=S.slice(I+1,j);I=Math.min(j+1,S.length);return t;}
 function targ(){ws();
   if(S[I]==='{'){I++;return{t:'g',c:seq(tlist(['}']).a)};}
-  if(S[I]==='\\'){const n=tatom(false);return n&&typeof n==='object'&&!Array.isArray(n)?n:{t:'x',s:' '};}
+  if(S[I]==='\\'){const n=tatom(false);return Array.isArray(n)?{t:'g',c:seq(n)}:n&&typeof n==='object'?n:{t:'x',s:' '};}
   if(I<S.length){const c=S[I++];return{t:'x',s:c==='-'?'−':c};}
   return{t:'x',s:''};}
-function topt(){ws();if(S[I]!=='[')return null;I++;return{t:'g',c:seq(tlist([']']).a)};}
+function topt(){ws();if(S[I]!=='['||S.indexOf(']',I)<0)return null;I++;return{t:'g',c:seq(tlist([']']).a)};}
 function tdelim(){ws();if(I>=S.length)return'';
   if(S[I]==='\\'){const n=cmdName();return n==='|'?'‖':n==='{'||n==='}'?n:TX[n]||'';}
   const c=S[I++];return c==='.'?'':c==='<'?'⟨':c==='>'?'⟩':c;}
 function tlist(stops,top){
+  if(DEP>40){const t=S.slice(I).replace(/\s+/g,' ');I=S.length;return{a:[{t:'x',s:t}],end:'eof'};}
+  DEP++;try{return tlist0(stops,top);}finally{DEP--;}
+}
+function tlist0(stops,top){
   const a=[];
   const brk=n=>{if(!top||!n||n==='sp'||n.t!=='x')return;const p=a[a.length-2];   /* где можно перенести строку */
     if(RELS.has(n.s)||n.s===','||n.s===';')n.br=true;
     else if(OPS.has(n.s)&&p&&p!=='sp'&&!(p.t==='x'&&(OPS.has(p.s)||RELS.has(p.s)||p.open)))n.br=true;};
-  for(;;){
-    if(I>=S.length)return{a,end:'eof'};
+  for(let guard=0;;guard++){
+    if(I>=S.length||guard>20000)return{a,end:'eof'};
     const c=S[I];
     if(/\s/.test(c)){I++;if(KS&&a.length&&a[a.length-1]!=='sp')a.push('sp');continue;}
     if(c==='}'){I++;if(stops.includes('}'))return{a,end:'}'};continue;}
@@ -321,6 +357,7 @@ function tatom(top){
 }
 function tcmd(n,top){
   if(!n)return null;
+  if(S[I]==='*'&&/^(operatorname|tag|hspace|vspace|mathop|text)$/.test(n))I++;
   if(n.length===1&&!/[a-zA-Z]/.test(n)){
     if(n===' ')return'sp';
     if(',;:>'.includes(n))return{t:'x',s:'\u2009'};
@@ -331,6 +368,9 @@ function tcmd(n,top){
   if(FN.has(n))return{t:'x',s:n==='bmod'?'mod':n,fn:1};
   if(SKIP.has(n))return null;
   if(DROP1.has(n)){braceRaw();return null;}
+  if(DIMCMD.has(n)){ws();if(S[I]==='{')braceRaw();else{const m=/^-?[\d.]+\s*(em|ex|pt|mu|mm|cm|in|px)?/.exec(S.slice(I,I+20));if(m)I+=m[0].length;}return'sp';}
+  if(BIGD[n]){const d=tdelim();return d?{t:'bd',s:d,k:BIGD[n]}:null;}
+  if(ACC[n])return{t:'ov',c:targ(),m:ACC[n]};
   if(TEXTCMD.has(n)){const t=braceRaw().replace(/\$/g,'').replace(/\\[a-zA-Z]+\s*/g,'').replace(/\\(.)/g,'$1');return{t:'x',s:t,fn:n==='operatorname'?1:0};}
   if(BOLDCMD.has(n)){const j=I,t=braceRaw();if(!/\\/.test(t))return{t:'x',s:t,b:true};I=j;return targ();}
   switch(n){
@@ -341,9 +381,15 @@ function tcmd(n,top){
     case'sqrt':{const k=topt();return{t:'q',c:targ(),k};}
     case'boxed':case'fbox':case'framebox':return{t:'bx',c:targ()};
     case'mathbb':case'Bbb':case'mathbbm':return{t:'x',s:[...braceRaw()].map(ch=>BB[ch]||ch).join('')};
-    case'overline':case'bar':case'widebar':case'hat':case'widehat':case'tilde':case'widetilde':case'check':return{t:'ov',c:targ()};
-    case'vec':case'overrightarrow':case'overleftrightarrow':return{t:'ov',c:targ(),ar:1};
-    case'underline':case'dot':case'ddot':case'mathring':return targ();
+    case'overbrace':case'underbrace':return{t:'brace',c:targ(),up:n==='overbrace'};
+    case'cancel':case'bcancel':case'xcancel':case'sout':return{t:'cx',c:targ(),m:n};
+    case'cancelto':{const to=targ(),c=targ();return{t:'s',base:{t:'cx',c,m:'cancel'},sup:to,sub:null};}
+    case'phantom':case'hphantom':return{t:'ph',c:targ()};
+    case'smash':case'mathop':case'mathbin':case'mathrel':case'mathord':case'mathopen':case'mathclose':case'mathpunct':case'mathinner':case'ensuremath':case'hbox':return targ();
+    case'substack':{const r=tlist(['}']);return seq(r.a);}
+    case'genfrac':{braceRaw();braceRaw();braceRaw();braceRaw();const a=targ(),b=targ();return{t:'f',n:a,d:b};}
+    case'liminf':case'limsup':return{t:'x',s:n==='liminf'?'lim inf':'lim sup',fn:1};
+    case'unicode':{const v=braceRaw();const k=/^\s*(0x|x)?([0-9a-f]+)/i.exec(v);return{t:'x',s:k?String.fromCodePoint(parseInt(k[2],k[1]?16:10)):''};}
     case'overset':case'stackrel':{const up=targ(),b=targ();return{t:'s',base:unwrap(b),sup:up,sub:null,lim:1};}
     case'underset':{const dn=targ(),b=targ();return{t:'s',base:unwrap(b),sup:null,sub:dn,lim:1};}
     case'xrightarrow':case'xleftarrow':{const dn=topt(),up=targ();return{t:'s',base:{t:'x',s:n==='xrightarrow'?'→':'←'},sup:up,sub:dn,lim:1};}
@@ -367,14 +413,18 @@ function tcmd(n,top){
       return d?{t:'p',l:d[0],r:d[1],c:mx}:mx;}
     case'end':braceRaw();return null;
   }
-  return{t:'x',s:n};                        /* неизвестная команда — показываем имя */
+  /* неизвестная команда: если за ней аргументы {…} — показываем их, иначе само имя */
+  ws();if(S[I]==='{'){const r=[];while(S[I]==='{'){r.push(targ());}return r;}
+  return{t:'x',s:n,u:1};
 }
 /* LaTeX-строка -> массив строк формулы (по \\ и по aligned/gathered) */
 function texRows(src,ks){
-  S=src;I=0;KS=!!ks;const rows=[];
+  try{return texRows0(src,ks);}
+  catch(e){return[[{t:'x',s:String(src).replace(/\s+/g,' ')}]];}   /* сломанный LaTeX — показываем как текст, но не падаем */
+}
+function texRows0(src,ks){
+  S=src;I=0;KS=!!ks;DEP=0;const rows=[];
   for(;;){const r=tlist(['nl'],true);rows.push(r.a);if(r.end!=='nl')break;}
-  if(rows.length===1){const a=rows[0].filter(x=>x!=='sp');
-    if(a.length===1&&a[0].t==='mx'&&ALIGNENV.has(a[0].env))return a[0].rows.map(r=>r.flat());}
   return rows;
 }
 
@@ -409,7 +459,7 @@ function mxBox(n,s){
   return{k:'mx',rows,rh,cw,md,lg,pad,gap,w:cw.reduce((t,v)=>t+v,0)+gap*Math.max(0,cw.length-1)+pad*2,a,d:Ht-a};}
 function layout(n,s){
   switch(n.t){
-    case'x':return textBox(n.s,BIG.has(n.s)?Math.round(s*1.4):s,n.fn?1.5:RELS.has(n.s)?2:OPS.has(n.s)?1:0,n.b);
+    case'x':{const b=textBox(n.s,BIG.has(n.s)?Math.round(s*1.4):s,n.fn?1.5:RELS.has(n.s)?2:OPS.has(n.s)?1:0,n.b);if(n.u)b.u=1;return b;}
     case'seq':return row(n.items.map(it=>it==='sp'?spBox(s):layout(it,s)),s);
     case'p':return parenBox(layout(n.c,s),s,n.l===undefined?'(':n.l,n.r===undefined?')':n.r);
     case'g':return layout(n.c,s);
@@ -417,9 +467,16 @@ function layout(n,s){
     case'q':return sqrtBox(layout(unwrap(n.c),s),s,n.k?layout(unwrap(n.k),Math.max(8,Math.round(s*.55))):null);
     case's':{const b=layout(n.base,s),ss=Math.max(9,Math.round(s*.7)),
       sup=n.sup?layout(unwrap(n.sup),ss):null,sub=n.sub?layout(unwrap(n.sub),ss):null;
-      return n.lim||(n.base.t==='x'&&LIM.has(n.base.s))?limBox(b,sup,sub):scriptBox(b,sup,sub,s);}
+      return n.lim||n.base.t==='brace'||(n.base.t==='x'&&LIM.has(n.base.s))?limBox(b,sup,sub):scriptBox(b,sup,sub,s);}
     case'bx':{const c=layout(n.c,s);return{k:'bx',c,w:c.w+8,a:c.a+4,d:c.d+4};}
-    case'ov':{const c=layout(unwrap(n.c),s);return{k:'ov',c,ar:n.ar,w:c.w,a:c.a+(n.ar?6:3),d:c.d};}
+    case'ov':{const c=layout(unwrap(n.c),s),m=n.m||(n.ar?'vec':'bar');      /* значок над/под: черта, стрелка, крышка, волна, точки */
+      const up={bar:3,vec:6,lvec:6,lrvec:6,hat:5,check:5,tilde:5,breve:5,acute:5,grave:5,dot:4,ddot:4,dddot:4,ring:5}[m]||0;
+      return{k:'ov',c,m,w:c.w,a:c.a+up,d:c.d+(m==='under'?3:0)};}
+    case'brace':{const c=layout(unwrap(n.c),s);return{k:'br',c,up:n.up,w:c.w,a:c.a+(n.up?6:0),d:c.d+(n.up?0:6)};}
+    case'cx':{const c=layout(unwrap(n.c),s);return{k:'cx',c,m:n.m,w:c.w+2,a:c.a,d:c.d};}
+    case'ph':{const c=layout(unwrap(n.c),s);return{k:'ph',w:c.w,a:c.a,d:c.d};}
+    case'bd':{const m=met(s),h=(m.a+m.d)*n.k,ax=Math.round(s*.3);   /* \big( … \Bigg( — скобка нужного размера */
+      return parenBox({k:'r',items:[],w:0,a:Math.round(h/2+ax),d:Math.round(h/2-ax)},s,n.s,'');}
     case'mx':return mxBox(n,s);
   }
   return textBox('',s,0);
@@ -452,8 +509,31 @@ function draw(b,x,base){
       draw(b.c,x0+b.rw+2,base);break;}
     case'p':if(b.l)drawParen(b.l,x,base,b);draw(b.c,x+b.pl,base);if(b.r)drawParen(b.r,x+b.pl+b.c.w,base,b);break;
     case'bx':g.strokeRect(Math.round(x)+1.5,base-b.a+.5,Math.round(b.w)-3,b.a+b.d-1);draw(b.c,x+4,base);break;
-    case'ov':{const y=base-b.c.a-(b.ar?3:2),x0=Math.round(x);g.fillRect(x0+1,y,Math.max(1,Math.round(b.w)-2),1);
-      if(b.ar)arrowHead(x0+Math.round(b.w)-1,y,1,2.5);draw(b.c,x,base);break;}
+    case'ov':{draw(b.c,x,base);const x0=Math.round(x),w=Math.round(b.w),y=base-b.c.a-2,cx=x0+w/2,
+        hw=Math.max(2.5,Math.min(w/2-1,w>14?w/2-1:3));
+      switch(b.m){
+        case'under':g.fillRect(x0+1,base+b.c.d+1,Math.max(1,w-2),1);break;
+        case'vec':case'lvec':case'lrvec':g.fillRect(x0+1,y-1,Math.max(1,w-2),1);
+          if(b.m!=='lvec')arrowHead(x0+w-1,y-1,1,2.5);if(b.m!=='vec')arrowHead(x0+1,y-1,-1,2.5);break;
+        case'hat':case'check':{const t=b.m==='hat'?-3:3;g.beginPath();g.moveTo(cx-hw,y+(t<0?0:-3)+.5);g.lineTo(cx,y+(t<0?-3:0)+.5);g.lineTo(cx+hw,y+(t<0?0:-3)+.5);g.stroke();break;}
+        case'tilde':g.beginPath();g.moveTo(cx-hw,y-1);g.bezierCurveTo(cx-hw/3,y-4,cx+hw/3,y+2,cx+hw,y-2);g.stroke();break;
+        case'breve':g.beginPath();g.moveTo(cx-hw,y-3);g.quadraticCurveTo(cx,y+2,cx+hw,y-3);g.stroke();break;
+        case'acute':case'grave':{const d=b.m==='acute'?1:-1;g.beginPath();g.moveTo(cx-d*1.5,y);g.lineTo(cx+d*1.5,y-3);g.stroke();break;}
+        case'ring':g.beginPath();g.arc(cx,y-2,1.6,0,7);g.stroke();break;
+        case'dot':g.fillRect(Math.round(cx)-1,y-2,2,2);break;
+        case'ddot':g.fillRect(Math.round(cx)-3,y-2,2,2);g.fillRect(Math.round(cx)+1,y-2,2,2);break;
+        case'dddot':for(const o of[-4,-1,2])g.fillRect(Math.round(cx)+o,y-2,2,2);break;
+        default:g.fillRect(x0+1,y,Math.max(1,w-2),1);}
+      break;}
+    case'br':{draw(b.c,x,base);const x0=Math.round(x)+1,x1=Math.round(x+b.w)-2,cx=Math.round((x0+x1)/2),   /* фигурная скобка над/под */
+        y=b.up?base-b.c.a-4:base+b.c.d+4;
+      g.fillRect(x0,y,x1-x0+1,1);
+      if(b.up){g.fillRect(x0,y,1,3);g.fillRect(x1,y,1,3);g.fillRect(cx,y-2,1,2);}else{g.fillRect(x0,y-2,1,3);g.fillRect(x1,y-2,1,3);g.fillRect(cx,y+1,1,2);}
+      break;}
+    case'cx':{draw(b.c,x+1,base);const x0=Math.round(x)+.5,x1=Math.round(x+b.w)-.5,yt=base-Math.round(b.c.a*.8)+.5,yb=base+b.c.d-.5;
+      g.beginPath();if(b.m!=='bcancel'&&b.m!=='sout'){g.moveTo(x0,yb);g.lineTo(x1,yt);}if(b.m==='bcancel'||b.m==='xcancel'){g.moveTo(x0,yt);g.lineTo(x1,yb);}
+      if(b.m==='sout'){const ym=base-Math.round(b.c.a*.3)+.5;g.moveTo(x0,ym);g.lineTo(x1,ym);}g.stroke();break;}
+    case'ph':break;
     case'mx':{let y=base-b.a;b.rows.forEach((r,i)=>{const h=b.rh[i];let cx=x+b.pad;
       r.forEach((c,j)=>{const cw=b.cw[j],ox=b.md==='al'?(j%2?0:cw-c.w):b.md==='c'?(cw-c.w)/2:0;draw(c,cx+ox,y+h.a);cx+=cw+b.gap;});
       y+=h.a+h.d+b.lg;});break;}
@@ -478,6 +558,10 @@ function wrap(boxes,s){
 function mathLines(items,s){
   items=items.slice();while(items[0]==='sp')items.shift();while(items.length&&items[items.length-1]==='sp')items.pop();
   if(!items.length)return[];
+  /* aligned/gathered: целиком, с выравниванием по &, если влезает; иначе по строкам (и листается по страницам) */
+  if(items.length===1&&items[0].t==='mx'&&ALIGNENV.has(items[0].env)){
+    for(let sz=s;sz>=Math.max(10,s-3);sz--){const b=layout(items[0],sz);if(b.w<=TW&&b.a+b.d<=H-4){const r=row([b],sz);r.c=1;return[r];}}
+    return items[0].rows.flatMap(r=>mathLines(r.flat(),s));}
   const mk=sz=>items.map(n=>boxOf(n,sz));
   for(let sz=s;sz>=Math.max(10,s-3);sz--){const bx=mk(sz);if(bx.reduce((t,b)=>t+b.w,0)<=TW){const r=row(bx,sz);r.c=1;return[r];}}
   for(let sz=s;;sz--){const bx=mk(sz);let ch=0,mx=0;
@@ -486,10 +570,26 @@ function mathLines(items,s){
 }
 function paginate(lines){
   const pages=[];let cur=[],y=2;
+  const flush=()=>{if(cur.length){pages.push(cur);cur=[];y=2;}};
   for(const ln of lines){if(ln.gap&&!cur.length)continue;const h=ln.a+ln.d;
-    if(y+h>H-1&&cur.length){pages.push(cur);cur=[];y=2;if(ln.gap)continue;}
+    if(ln.w>TW+1||h>H-3){        /* шире или выше экрана: режем на куски с нахлёстом, листаются кнопками */
+      flush();ln.tile=1;const sx=TW-30,sy=H-30,ox=Math.max(0,ln.w-TW),oy=Math.max(0,h-(H-4));
+      const nx=ox?Math.ceil(ox/sx)+1:1,ny=oy?Math.ceil(oy/sy)+1:1;
+      for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)
+        pages.push([{ln,base:2+ln.a-Math.min(j*sy,oy),xo:-Math.min(i*sx,ox),ml:i>0,mr:i<nx-1,mu:j>0,md:j<ny-1}]);
+      continue;}
+    if(y+h>H-1&&cur.length){flush();if(ln.gap)continue;}
     cur.push({ln,base:y+ln.a});y+=h+2;}
-  if(cur.length)pages.push(cur);return pages;
+  flush();return pages;
+}
+/* стрелки по краям куска: «продолжение там» */
+function marks(e,fg,bg){
+  const t=(pts)=>{g.fillStyle=bg;g.fillRect(Math.min(...pts.map(p=>p[0]))-1,Math.min(...pts.map(p=>p[1]))-1,7,10);g.fillStyle=fg;
+    g.beginPath();g.moveTo(...pts[0]);g.lineTo(...pts[1]);g.lineTo(...pts[2]);g.closePath();g.fill();};
+  if(e.mr)t([[W,H/2],[W-5,H/2-4],[W-5,H/2+4]]);
+  if(e.ml)t([[0,H/2],[5,H/2-4],[5,H/2+4]]);
+  if(e.md){g.fillStyle=bg;g.fillRect(W/2-6,H-6,12,6);g.fillStyle=fg;g.beginPath();g.moveTo(W/2,H);g.lineTo(W/2-5,H-5);g.lineTo(W/2+5,H-5);g.fill();}
+  if(e.mu){g.fillStyle=bg;g.fillRect(W/2-6,0,12,6);g.fillStyle=fg;g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2-5,5);g.lineTo(W/2+5,5);g.fill();}
 }
 
 /* ---------- то, что удобно набирать с обычной клавиатуры -> настоящие символы ---------- */
@@ -506,8 +606,20 @@ const pre=t=>t.replace(/\r/g,'')
   .replace(/\^\((\d*)-\)/g,'^($1−)').replace(/\^-(?![\p{L}\p{N}(])/gu,'^−');   /* заряды ионов: длинный минус */
 
 /* ---------- текст: markdown ChatGPT, заголовки, формулы внутри строки ---------- */
-const DISP=/\\\[([\s\S]*?)\\\]|\$\$([\s\S]+?)\$\$|\\begin\{(equation|align|alignat|gather|multline|eqnarray|flalign)(\*?)\}([\s\S]*?)\\end\{\3\4\}|^[ \t]*\[[ \t]*\n([\s\S]*?)\n[ \t]*\][ \t]*$|^[ \t]*\[[ \t]+(.*\\.*?)[ \t]+\][ \t]*$/gm;
-const INL=/\\\((.+?)\\\)|\$(?!\s)([^$\n]+?)\$(?!\d)/g;
+const DISP=/\\\[([\s\S]*?)\\\]|\$\$([\s\S]+?)\$\$|\\begin\{(equation|align|alignat|gather|multline|eqnarray|flalign)(\*?)\}([\s\S]*?)\\end\{\3\4\}|^[ \t]*\[[ \t]*\n([\s\S]*?)\n[ \t]*\][ \t]*$|^[ \t]*\[[ \t]+(.*\\.*?)[ \t]+\][ \t]*$|^[ \t]*(\\begin\{([a-zA-Z]+\*?)\}[\s\S]*?\\end\{\9\})/gm;
+/* что приходит из ChatGPT/JSON: снимаем обёртку JSON, двойные \\, блоки ``` и `код` */
+const KCMD='(?:frac|dfrac|tfrac|sqrt|alpha|beta|gamma|delta|theta|lambda|mu|pi|rho|sigma|omega|Delta|sum|prod|int|lim|left|right|cdot|times|begin|end|text|mathrm|mathbf|sin|cos|tan|log|ln|infty|pm|leq|geq|neq|approx|vec|overline|boxed|binom|partial|quad|to|rightarrow|Rightarrow)(?![a-zA-Z])';
+const DBL=new RegExp('\\\\\\\\'+KCMD),SGL=new RegExp('(^|[^\\\\])\\\\'+KCMD),TRI=/(^|[^\\])\\\\\\(?!\\)/;
+function fixInput(t){
+  const tt=t.trim();
+  if(/^[\[{"]/.test(tt)&&/\\/.test(tt)){try{const j=JSON.parse(tt),a=[];
+    const walk=v=>{if(typeof v==='string')a.push(v);else if(v&&typeof v==='object')Object.values(v).forEach(walk);};walk(j);if(a.length)t=a.join('\n');}catch(e){}}
+  if(DBL.test(t)&&!SGL.test(t)&&!TRI.test(t))t=t.replace(/\\n(?![a-zA-Z])/g,'\n').replace(/\\\\/g,'\\');
+  return t.replace(/^[ \t]*(```|~~~).*$/gm,'').replace(/`([^`\n]+)`/g,'$1');
+}
+/* баланс фигурных скобок (без \{ \}) — чтобы склеить формулу, разорванную на несколько строк */
+function braceBal(t){let b=0;for(let i=0;i<t.length;i++){if(t[i]==='\\'){i++;continue;}if(t[i]==='{')b++;else if(t[i]==='}')b--;}return b;}
+const INL=/\\\((.+?)\\\)|(^|[^\\])\$(?!\s)([^$\n]+?)\$(?!\d)/g;   /* \( … \) и $…$ (но не \$) */
 function textItems(line){
   const items=[];let bold=false;
   line=line.replace(/^\s*>\s?/,'').replace(/^(\s*)[-*•]\s+/,'$1• ');
@@ -517,15 +629,17 @@ function textItems(line){
   const txt=t=>t.split('**').forEach((p,k)=>{if(k)bold=!bold;if(!p)return;
     for(const n of parseSeq(pre(p),0).items){if(bold&&n!=='sp'&&n.t==='x')n.b=true;items.push(n);}});
   const tex=(t,ks)=>texRows(t,ks).forEach((r,k)=>{if(k)items.push('sp');items.push(...r);});
-  if(!/\\\(|\$/.test(line)&&/\\[a-zA-Z]{2,}/.test(line)){tex(line.replace(/\*\*/g,''),true);return items;}   /* LaTeX без $…$ */
+  if(!/\\\(|(^|[^\\])\$/.test(line)&&/\\[a-zA-Z]{2,}/.test(line)){   /* LaTeX без $…$ */
+    const bare=line.replace(/\\(text|mathrm|operatorname)\s*\{[^}]*\}/g,'').replace(/\\[a-zA-Z]+/g,'');
+    tex(line.replace(/\*\*/g,''),/[а-яё]{2,}|[a-z]{4,}/i.test(bare));return items;}   /* пробелы сохраняем, только если это текст с формулами */
   let last=0,m;INL.lastIndex=0;
-  while((m=INL.exec(line))){txt(line.slice(last,m.index));tex(m[1]??m[2]);last=INL.lastIndex;}
+  while((m=INL.exec(line))){const st=m.index+(m[2]?m[2].length:0);txt(line.slice(last,st));tex(m[1]??m[3]);last=INL.lastIndex;}
   txt(line.slice(last));return items;
 }
 
 /* ---------- сборка страниц в картинки и байты для стика ---------- */
 function render(){
-  const s=+sizeSel.value,dark=darkCb.checked,src=ta.value.replace(/\r/g,'');
+  const s=+sizeSel.value,dark=darkCb.checked,src=fixInput(ta.value.replace(/\r/g,''));
   const lines=[];let blank=true;
   const add=ls=>{lines.push(...ls);if(ls.length)blank=false;};
   const gap=()=>{if(!blank){lines.push({k:'r',items:[],w:0,a:Math.round(s*.35),d:0,gap:1});blank=true;}};
@@ -533,7 +647,7 @@ function render(){
   while((m=DISP.exec(src))){
     if(m[6]!==undefined&&!/\\/.test(m[6]))continue;
     parts.push({t:src.slice(last,m.index)});
-    parts.push({m:m[3]!==undefined?'\\begin{aligned}'+m[5].replace(/^\s*\{\d+\}/,'')+'\\end{aligned}':(m[1]??m[2]??m[6]??m[7])});
+    parts.push({m:m[3]!==undefined?'\\begin{aligned}'+m[5].replace(/^\s*\{\d+\}/,'')+'\\end{aligned}':(m[1]??m[2]??m[6]??m[7]??m[8])});
     last=DISP.lastIndex;}
   parts.push({t:src.slice(last)});
   parts.forEach((p,k)=>{
@@ -541,8 +655,11 @@ function render(){
     const ls=p.t.split('\n');
     if(k>0&&!ls[0].trim())ls.shift();
     if(k<parts.length-1&&ls.length&&!ls[ls.length-1].trim())ls.pop();
-    for(const raw of ls){
+    for(let i=0;i<ls.length;i++){const raw=ls[i];
       if(!raw.trim()){gap();continue;}
+      if(/\\[a-zA-Z]/.test(raw)&&braceBal(raw)>0){       /* формула разорвана на строки: склеиваем до закрытия скобок */
+        let j=i,t=raw;while(braceBal(t)>0&&j+1<ls.length&&j-i<40)t+='\n'+ls[++j];
+        if(braceBal(t)<=0){i=j;for(const r of texRows(t))add(mathLines(r,s));continue;}}
       if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(raw)){add([row([{k:'hr',w:TW,a:4,d:4}],s)]);continue;}
       add(wrap(textItems(raw).map(n=>boxOf(n,s)),s));}});
   pages=paginate(lines);
@@ -551,7 +668,9 @@ function render(){
     const c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');
     g.fillStyle=dark?'#000':'#fff';g.fillRect(0,0,W,H);
     g.fillStyle=g.strokeStyle=dark?'#fff':'#000';g.lineWidth=1;g.textBaseline='alphabetic';
-    for(const {ln,base} of pg)draw(ln,ln.c?Math.round(MX+Math.max(0,(TW-ln.w)/2)):MX,base);
+    for(const e of pg){const ln=e.ln;
+      try{draw(ln,e.xo!==undefined?MX+e.xo:ln.c?Math.round(MX+Math.max(0,(TW-ln.w)/2)):MX,e.base);}catch(err){}
+      if(e.xo!==undefined)marks(e,dark?'#fff':'#000',dark?'#000':'#fff');}
     const px=g.getImageData(0,0,W,H).data;let o=i*W*H/4;
     for(let p=0;p<W*H;p+=4)bytes[o++]=(Math.round(px[p*4]/85)<<6)|(Math.round(px[p*4+4]/85)<<4)|(Math.round(px[p*4+8]/85)<<2)|Math.round(px[p*4+12]/85);
     return c;});
@@ -789,7 +908,7 @@ void setup() {
   server.onNotFound(handleNotFound);
   server.begin();
 
-  Serial.printf("v1.5: AP %s поднята, адрес http://%s\n", AP_SSID, WiFi.softAPIP().toString().c_str());
+  Serial.printf("v1.5 beta release: AP %s поднята, адрес http://%s\n", AP_SSID, WiFi.softAPIP().toString().c_str());
   lastActivity = millis();
   showPage();
   showHud();

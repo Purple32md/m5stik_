@@ -1,11 +1,13 @@
-// Автотесты рендера формул: node tests/run_tests.js [--gallery]
+// Автотесты рендера формул: node tests/run_tests.js [--ino путь.ino] [--gallery папка]
 // Берёт веб-страницу прямо из прошивки (.ino), прогоняет каждый пример из cases.txt
 // через тот же render(), что и на телефоне, и проверяет результат.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const ino = fs.readFileSync(path.join(root, 'm5stick_formulas/m5stick_formulas.ino'), 'utf8');
+// какую прошивку проверять: --ino <путь>, по умолчанию бета
+const inoPath = process.argv.includes('--ino') ? path.resolve(process.argv[process.argv.indexOf('--ino') + 1]) : path.join(root, 'beta/beta.ino');
+const ino = fs.readFileSync(inoPath, 'utf8');
 const html = ino.split('R"rawliteral(')[1].split(')rawliteral"')[0];
 
 // cases.txt: "## раздел"; внутри раздела примеры через строку "---", иначе каждая строка — пример

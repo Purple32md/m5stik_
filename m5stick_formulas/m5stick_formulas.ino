@@ -79,6 +79,23 @@ void btnRead(Btn& b) {
 bool btnTake(Btn& b) { bool e = b.event; b.event = false; return e; }   // было ли нажатие (один раз)
 uint32_t lastActivity = 0, lastInfoDraw = 0;
 
+// --- объявления функций заранее: Arduino IDE не всегда создаёт их сам ---
+void countPages();
+void drawBattery();
+void showInfo();
+void showHud();
+void flipPage(int dir);
+void screenWake();
+void screenSleep();
+void powerOff();
+void showPage();
+void handleRoot();
+void handleSrc();
+void handleUploadData();
+void handleUploadDone();
+void handleClear();
+void handleNotFound();
+
 // ------------------------------ web-страница ---------------------------
 const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

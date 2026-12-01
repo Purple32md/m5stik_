@@ -1,5 +1,5 @@
 /*
- *  M5StickC Plus2 — шпаргалка с формулами по Wi-Fi            v2.0
+ *  M5StickC Plus2 — шпаргалка с формулами по Wi-Fi            v1.5
  *
  *  Как работает:
  *   • стик поднимает свою Wi-Fi точку и веб-страницу http://192.168.4.1
@@ -82,45 +82,80 @@ uint32_t lastActivity = 0, lastInfoDraw = 0;
 // ------------------------------ web-страница ---------------------------
 const char PAGE[] PROGMEM = R"rawliteral(<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a0712">
+<meta name="theme-color" content="#000000">
 <title>purple — формулы на стике</title>
 <style>
-html{color-scheme:dark}
-body{margin:0;padding:16px;background:#0a0712;color:#e6dff5;font-family:system-ui,-apple-system,sans-serif;line-height:1.45;max-width:640px}
-h1{font-size:21px;margin:0 0 10px;color:#bfa4ff;font-weight:600}
-h1 b{color:#a25dff;font-weight:800;letter-spacing:.5px}
-textarea{display:block;width:100%;height:32vh;box-sizing:border-box;padding:10px;font-family:inherit;font-size:16px;line-height:1.45;color:#f1ecff;background:#15101f;border:1px solid #3b2b5e;border-radius:8px;resize:vertical}
-textarea:focus{outline:2px solid #a25dff;border-color:#a25dff}
-textarea::placeholder{color:#6f5f95}
-.pal{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
-.pal button{min-width:36px;height:36px;padding:0 8px;font-size:17px;border:1px solid #3b2b5e;border-radius:6px;background:#161022;color:#e6dff5}
-.pal .t{font-weight:600;background:#261a42;border-color:#7a4fd6;color:#d9c8ff}
-.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:15px;color:#c9bde6}
-select{font-size:15px;padding:4px 6px;border-radius:6px;border:1px solid #3b2b5e;background:#15101f;color:#e6dff5}
-input[type=checkbox]{accent-color:#a25dff}
-#pages{margin:10px 0}
-#pages canvas{display:block;width:100%;image-rendering:pixelated;border:1px solid #3b2b5e;border-radius:4px;margin-bottom:6px}
-.big{display:block;width:100%;margin-top:8px;padding:14px;font-size:17px;font-weight:600;border:0;border-radius:8px;background:#8b45ff;color:#fff}
-.big:active{background:#7233e0}
-.clr{background:#1c1430;color:#cbbfe8;font-weight:400;border:1px solid #3b2b5e}
-#status{margin:8px 0;color:#a693d6;font-size:15px;min-height:1.4em}
-details{margin-top:14px;font-size:14px;color:#bcb0d8}
-summary{cursor:pointer;color:#b78cff}
+/* чёрно-белая тема */
+:root{--bg:#000;--fg:#fff;--mut:#9a9a9a;--line:#333;--card:#0d0d0d;--btn:#1a1a1a}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:12px 14px 150px;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;line-height:1.45;max-width:640px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 12px}
+h1{font-size:20px;margin:0;font-weight:500;letter-spacing:.2px}
+h1 b{font-weight:800}
+.ver{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.lbl{display:flex;justify-content:space-between;align-items:center;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:14px 0 6px}
+.lnk{background:none;border:0;color:var(--fg);font-size:13px;text-transform:none;letter-spacing:0;text-decoration:underline;padding:4px 0}
+textarea{display:block;width:100%;height:30vh;min-height:140px;padding:12px;font-family:inherit;font-size:16px;line-height:1.45;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;resize:vertical}
+textarea:focus{outline:none;border-color:var(--fg)}
+textarea::placeholder{color:#666}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:0 0 auto;min-width:42px;height:42px;padding:0 10px;font-size:18px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--fg)}
+.strip button:active{background:var(--fg);color:var(--bg)}
+.strip .t{font-size:15px;font-weight:600;background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.strip .t:active{background:#bbb}
+.set{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--fg);font-size:15px;padding:9px 13px;min-width:44px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--fg);color:var(--bg);font-weight:700}
+select{display:none}
+.sw{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;user-select:none}
+.sw input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:var(--btn);border:1px solid var(--line);position:relative;margin:0;transition:.15s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:.15s}
+.sw input:checked{background:var(--fg);border-color:var(--fg)}
+.sw input:checked::after{left:20px;background:var(--bg)}
+#info{color:var(--fg);font-weight:600;text-transform:none;letter-spacing:0;font-size:13px}
+#pages{display:grid;gap:10px}
+.pg{position:relative}
+.pg canvas{display:block;width:100%;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px}
+.pg::after{content:attr(data-n);position:absolute;right:6px;bottom:6px;font-size:11px;background:var(--fg);color:var(--bg);padding:1px 6px;border-radius:6px;font-weight:700;opacity:.85}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:24px 0;border:1px dashed var(--line);border-radius:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.bar .in{max-width:640px;margin:0 auto}
+#status{font-size:14px;color:var(--mut);min-height:1.4em;margin-bottom:8px;text-align:center}
+#status.ok{color:var(--fg);font-weight:600}
+#status.err{color:var(--fg);font-weight:700;text-decoration:underline}
+.btns{display:flex;gap:8px}
+.big{flex:1;padding:15px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--fg);color:var(--bg)}
+.big:active{background:#bbb}
+.big:disabled{opacity:.5}
+.clr{flex:0 0 auto;background:transparent;color:var(--fg);font-weight:500;border:1px solid var(--line)}
+.clr:active{background:var(--btn)}
+details{margin-top:18px;font-size:14px;color:#ccc;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+summary{cursor:pointer;color:var(--fg);font-weight:600}
 details p{margin:8px 0}
-code{background:#1c1430;color:#e0cfff;padding:1px 5px;border-radius:4px;border:1px solid #2f2350}
+code{background:var(--btn);color:var(--fg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
 </style></head><body>
-<h1><b>purple</b> · формулы на стике</h1>
+<header><h1><b>purple</b> · формулы</h1><span class="ver">v1.5</span></header>
+<div class="lbl"><span>Текст</span><button class="lnk" id="wipe" type="button">стереть поле</button></div>
 <textarea id="src" placeholder="Вставь ответ ChatGPT как есть или пиши сам: x = (-b ± √(b^2 - 4ac))/(2a)"></textarea>
-<div class="pal" id="pal"></div>
-<div class="row">
-<label>Размер <select id="size"><option>12</option><option>14</option><option selected>16</option><option>18</option><option>20</option></select></label>
-<label><input type="checkbox" id="dark" checked> тёмный фон</label>
-<span id="info"></span>
+<div class="lbl"><span>Шаблоны и символы</span><span>← листай →</span></div>
+<div class="strip" id="tpl"></div>
+<div class="strip" id="pal"></div>
+<div class="lbl"><span>Вид</span></div>
+<div class="set">
+<div class="seg" id="seg"></div>
+<select id="size"><option>12</option><option>14</option><option selected>16</option><option>18</option><option>20</option></select>
+<label class="sw"><input type="checkbox" id="dark" checked> тёмный фон</label>
 </div>
+<div class="lbl"><span>Предпросмотр — как на экране</span><span id="info"></span></div>
 <div id="pages"></div>
-<button class="big" id="send">Показать на экране</button>
-<button class="big clr" id="clear">Очистить экран</button>
-<div id="status"></div>
+<div class="bar"><div class="in">
+<div id="status">Нажми «Показать», чтобы отправить на стик</div>
+<div class="btns"><button class="big" id="send">Показать на экране</button><button class="big clr" id="clear">Очистить</button></div>
+</div></div>
 <details><summary>Как писать формулы</summary>
 <p><b>Из ChatGPT</b>: под ответом нажми «Копировать» и вставь сюда весь текст как есть. Понимает <code>\[ … \]</code>, <code>\( … \)</code>, <code>$…$</code>, <code>$$…$$</code>, <code>\frac</code>, <code>\sqrt[3]{}</code>, <code>\boxed{}</code>, <code>\cdot \pm \neq \le \to \infty</code>, греческие буквы, <code>\text{}</code>, <code>\left( \right)</code>, системы <code>\begin{cases}</code>, <code>aligned</code>, матрицы, <code>\vec</code>, <code>\overline</code>, <code>\lim_{x\to0}</code>, <code>^\circ</code>, химию <code>\ce{H2SO4}</code>, а ещё <code>**жирный**</code>, заголовки <code>###</code> и списки. Формулы встают по центру; длинные сначала чуть уменьшаются, потом переносятся по знакам = + −.</p>
 <p><code>a/b</code> — дробь. Берётся по одному «слову» с каждой стороны, для выражений ставьте скобки: <code>(a+b)/(c-d)</code>, <code>(sin α)/(cos α)</code>. <code>a / b</code> с пробелами — обычная косая черта.</p>
@@ -503,7 +538,7 @@ function render(){
     const px=g.getImageData(0,0,W,H).data;let o=i*W*H/4;
     for(let p=0;p<W*H;p+=4)bytes[o++]=(Math.round(px[p*4]/85)<<6)|(Math.round(px[p*4+4]/85)<<4)|(Math.round(px[p*4+8]/85)<<2)|Math.round(px[p*4+12]/85);
     return c;});
-  pagesDiv.replaceChildren(...cvs);
+  pagesDiv.replaceChildren(...(cvs.length?cvs.map((c,i)=>{const d=document.createElement('div');d.className='pg';d.dataset.n=(i+1)+'/'+cvs.length;d.appendChild(c);return d;}):[Object.assign(document.createElement('div'),{className:'empty',textContent:'Здесь появится то, что будет на экране'})]));
   info.textContent=pages.length?pages.length+' стр.':'пусто';
   try{localStorage.setItem('m5cfg',JSON.stringify({s,dark}));}catch(e){}
 }
@@ -511,22 +546,30 @@ function render(){
 /* ---------- кнопки и панель символов ---------- */
 ta.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(render,200);});
 sizeSel.addEventListener('change',render);darkCb.addEventListener('change',render);
-$('send').onclick=async()=>{clearTimeout(timer);render();st.textContent='Отправляю…';
+function say(t,c){st.textContent=t;st.className=c||'';}
+$('send').onclick=async()=>{clearTimeout(timer);render();say('Отправляю…');$('send').disabled=true;
   const fd=new FormData();fd.append('src',ta.value);fd.append('pages',new Blob([bytes]),'pages.bin');
   try{const r=await fetch('/upload',{method:'POST',body:fd});
-    st.textContent=r.ok?(pages.length?'На экране: '+pages.length+' стр. Листать кнопками A / B':'Экран очищен'):'Ошибка '+r.status;}
-  catch(e){st.textContent='Нет связи со стиком';}};
-$('clear').onclick=async()=>{ta.value='';render();
-  try{await fetch('/clear',{method:'POST'});st.textContent='Экран очищен';}catch(e){st.textContent='Нет связи со стиком';}};
+    if(r.ok)say(pages.length?'✓ На экране '+pages.length+' стр. Листай кнопками A / B':'✓ Экран очищен','ok');else say('Ошибка '+r.status,'err');}
+  catch(e){say('Нет связи со стиком. Проверь Wi-Fi «M5Stick»','err');}
+  $('send').disabled=false;};
+$('clear').onclick=async()=>{if(!confirm('Стереть всё со стика?'))return;ta.value='';render();
+  try{await fetch('/clear',{method:'POST'});say('✓ Экран очищен','ok');}catch(e){say('Нет связи со стиком','err');}};
+$('wipe').onclick=()=>{if(!ta.value||confirm('Стереть текст в поле? На стике он останется.')){ta.value='';render();ta.focus();}};
 const TPL=[['a/b','()/()',1],['√','√()',2],['x²','^()',2],['x₁','_()',2],['∑','∑_()^()',3],['∫','∫_()^()',3],['lim','lim_(→)',5],['→ᵗ','->^()',4],['Задача','Дано:\n\nНайти: \nРешение:\n\nОтвет: ',6]];
 const SYM='π ∞ ± ≤ ≥ ≠ ≈ → ⇌ ⇒ ⇔ ↑ ↓ · × ÷ ° ′ α β γ δ ε η θ λ μ ν ρ σ τ φ ω Δ Ω ∈ ∉ ∅ ∠ ⊥ ∥ ∀ ∃'.split(' ');
 const pal=$('pal');
-for(const [l,t,o] of TPL){const b=document.createElement('button');b.className='t';b.textContent=l;b.onclick=()=>ins(t,o);pal.appendChild(b);}
+for(const [l,t,o] of TPL){const b=document.createElement('button');b.className='t';b.textContent=l;b.onclick=()=>ins(t,o);$('tpl').appendChild(b);}
 for(const c of SYM){const b=document.createElement('button');b.textContent=c;b.onclick=()=>ins(c);pal.appendChild(b);}
 function ins(t,o){const s=ta.selectionStart,e=ta.selectionEnd;ta.setRangeText(t,s,e,'end');if(o!=null)ta.selectionStart=ta.selectionEnd=s+o;ta.focus();render();}
 
 /* ---------- при открытии: настройки и сохранённый текст со стика ---------- */
 try{const c=JSON.parse(localStorage.getItem('m5cfg'));if(c){sizeSel.value=c.s;darkCb.checked=c.dark;}}catch(e){}
+/* размер шрифта: кнопки вместо выпадающего списка */
+const seg=$('seg');
+function segSync(){for(const b of seg.children)b.classList.toggle('on',b.textContent==sizeSel.value);}
+for(const o of sizeSel.options){const b=document.createElement('button');b.type='button';b.textContent=o.value;b.onclick=()=>{sizeSel.value=o.value;segSync();render();};seg.appendChild(b);}
+segSync();
 fetch('/src').then(r=>r.ok?r.text():'').then(t=>{ta.value=t;render();}).catch(()=>render());
 </script></body></html>)rawliteral";
 
@@ -729,7 +772,7 @@ void setup() {
   server.onNotFound(handleNotFound);
   server.begin();
 
-  Serial.printf("v2.0: AP %s поднята, адрес http://%s\n", AP_SSID, WiFi.softAPIP().toString().c_str());
+  Serial.printf("v1.5: AP %s поднята, адрес http://%s\n", AP_SSID, WiFi.softAPIP().toString().c_str());
   lastActivity = millis();
   showPage();
   showHud();

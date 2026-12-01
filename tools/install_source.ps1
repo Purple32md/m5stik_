@@ -31,7 +31,7 @@ function Fail($text) {
     Write-Host "ОШИБКА: $text" -ForegroundColor Red
     exit 1
 }
-function Cli {
+function Arduino {
     & $Cli @args
     if ($LASTEXITCODE -ne 0) { throw "arduino-cli $($args -join ' ') завершился с ошибкой $LASTEXITCODE" }
 }
@@ -64,14 +64,14 @@ try {
 
     # ---------- 2. плата M5Stack ----------
     Step 2 'Пакет платы M5Stack (в первый раз ~500 МБ, 5–15 минут)'
-    Cli core update-index
-    Cli core install m5stack:esp32
+    Arduino core update-index
+    Arduino core install m5stack:esp32
     Ok 'готово'
 
     # ---------- 3. библиотека ----------
     Step 3 'Библиотека M5Unified'
-    Cli lib update-index
-    Cli lib install M5Unified
+    Arduino lib update-index
+    Arduino lib install M5Unified
     Ok 'готово'
 
     # раздел памяти: нужен со SPIFFS (там хранятся страницы)
@@ -116,7 +116,7 @@ try {
 
     # ---------- 5. сборка и прошивка ----------
     Step 5 "Собираю и прошиваю ($Port). Не отключай стик!"
-    Cli compile --fqbn $fqbn --upload -p $Port $Sketch
+    Arduino compile --fqbn $fqbn --upload -p $Port $Sketch
 }
 catch {
     Write-Host ''

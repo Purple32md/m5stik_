@@ -173,7 +173,8 @@ H2SO4 + 2NaOH -> Na2SO4 + 2H2O
   `python3 tools/build_installer.py`. `install.bat` в git помечен `-text` и хранится с CRLF.
   Качает `.ino` с raw.githubusercontent.com (ветка HEAD = основная), собирает arduino-cli,
   FQBN `m5stack:esp32:m5stack_stickc_plus2`, раздел со SPIFFS выбирается сам.
-  Не проверен на реальном Windows.
+  В PowerShell не называть функции короткими именами встроенных алиасов (`cli` = Clear-Item!).
+  Проверен на Windows пользователя до шага 2 (скачивание .ino и arduino-cli работает).
 - Не проверено на железе: `\begin{array}` с несколькими столбцами, очень длинные `aligned`.
 
 ### Жёсткие правила
